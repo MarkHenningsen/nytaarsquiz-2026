@@ -223,3 +223,12 @@ summary{padding:1em;color:var(--muted)}
  .mobile .stage:has(.lot) .answer{margin:.35em auto;padding:.4em}
  .mobile .stage:has(.lot) p{margin:.35em auto}
 }
+.lot.original{width:fit-content;max-width:85vw}
+.lot.original img{width:auto;height:22svh;max-width:100%;aspect-ratio:auto;object-fit:contain}
+.tv .lot.original img{height:34vh}
+@media(max-height:760px){.mobile .lot.original img{height:17svh}}
+.adcopy{max-width:80%;margin:0 auto .45em;line-height:1.28}
+.tv .adcopy{font-size:1.05em}
+.tv .stage:has(.adcopy) .question{margin:.25em auto;font-size:1.5em}
+.mobile .adcopy{font-size:15px;max-width:100%}
+@media(max-height:760px){.mobile .stage:has(.adcopy) .lot img{height:15svh}.mobile .adcopy{font-size:14px}}

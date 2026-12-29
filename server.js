@@ -65,7 +65,7 @@ function serve(key,dir){
    }
    s.emit('state',{...state,avatars,categories,me,
     teams:teams.map(({token,...t})=>t),question:card?.[0],
-    media:card?.[2],answer:s.data.host||g.phase==='reveal'?card?.[1]:undefined,host:!!s.data.host})
+    media:card?.[2],photoAlt:card?.[3],answer:s.data.host||g.phase==='reveal'?card?.[1]:undefined,host:!!s.data.host})
  }
  function publish(advance=true){
    // Bids belong to the same round even when submitted simultaneously.

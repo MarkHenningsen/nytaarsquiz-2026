@@ -105,8 +105,11 @@ function draw(s){
  }else{
    const points=(s.id%5+1)*100
    body+='<small class="category">'+s.categories[Math.floor(s.id/5)]+' · '+points+' point</small>'
-   body+='<h2 class="question">'+s.question+'</h2>'
-   if(s.priceGame&&s.media&&p!=='reveal')body+='<figure class="lot"><img src="/'+encodeURIComponent(s.media)+'" alt="Illustration af varen"><figcaption>AI-illustration</figcaption></figure>'
+   const [heading,...details]=s.question.split('\n')
+   body+='<h2 class="question">'+heading+'</h2>'
+   if(details.length&&p!=='reveal')body+='<div class="adcopy">'+details.join('<br>')+'</div>'
+   if(s.priceGame&&s.photoAlt&&p!=="reveal")body+='<figure class="lot original"><img src="/'+encodeURIComponent(s.media)+'" alt="'+s.photoAlt+'"></figure>'
+   else if(s.priceGame&&s.media&&p!=='reveal')body+='<figure class="lot"><img src="/'+encodeURIComponent(s.media)+'" alt="Illustration af varen"><figcaption>AI-illustration</figcaption></figure>'
    else if(!s.priceGame&&s.media?.endsWith('.jpg')&&(tv||p==='preview'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
    if(s.media?.endsWith('.mp3')&&p==='open'){
      if(host)body+=button('Afspil på TV','play')
