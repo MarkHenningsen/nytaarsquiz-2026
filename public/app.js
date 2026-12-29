@@ -68,7 +68,7 @@ function draw(s){
  const title=t=>portrait(t)+' '+t.name
  const name=id=>team(id)?title(team(id)):''
  const order=[...teams].sort((a,b)=>b.score-a.score)
- const scores='<footer>'+order.map(t=>'<article class="'+(t.id===(s.buzz||s.turn)?'lit':'')+'">'+portrait(t)+'<span>'+t.name+'</span>'+(p==='lobby'?'':'<b>'+t.score+'</b>')+'</article>').join('')+'</footer>'
+ const scores='<footer>'+order.map(t=>'<article data-team="'+t.id+'" class="'+(t.id===(s.buzz||s.turn)?'lit':'')+'">'+portrait(t)+'<span>'+t.name+'</span>'+(p==='lobby'?'':'<b>'+t.score+'</b>')+'</article>').join('')+'</footer>'
  const choose=()=>'<h3>Hvem vælger næste felt?</h3>'+teams.map(t=>button(title(t),'turn',t.id,'alt')).join('')
  let body=player?'<small class="me">'+name(s.me)+' · '+team(s.me).score+' point</small>':''
  if(p==='lobby'){
@@ -101,11 +101,11 @@ function draw(s){
      }
    }
    if(p==='judge'){
-     body+='<h2>'+(s.me===s.buzz?'I svarer nu!':name(s.buzz)+' svarer')+'</h2>'
+     body+='<h2 class="callout">'+(s.me===s.buzz?'I svarer nu!':name(s.buzz)+' svarer')+'</h2>'
      if(host)body+='<div class="row">'+button('Rigtigt +'+points,'yes','','yes')+button('Forkert −'+points,'no','','no')+'</div>'
    }
    if(p==='reveal'){
-     body+='<h2>'+(s.turn?name(s.turn)+' +'+points:'Ingen ramte rigtigt')+'</h2>'
+     body+='<h2 class="result">'+(s.turn?name(s.turn)+' +'+points:'Ingen ramte rigtigt')+'</h2>'
      if(host)body+=s.used.length===25?button('Kår vinderen','next'):s.turn?button('Til brættet →','next'):choose()
    }
  }
@@ -115,13 +115,23 @@ function tick(){
  const timer=document.querySelector('#timer')
  if(timer){
    const seconds=Math.min(20,Math.max(0,20-(Date.now()-state.since)/1000))
+   timer.closest('.stage').classList.toggle('urgent',seconds<=5&&seconds>0)
    timer.textContent=Math.ceil(seconds)+' s'
    main.querySelector('.track div').style.transform='scaleX('+seconds/20+')'
  }
 }
 setInterval(tick,100)
-socket.on('state',s=>{main.inert=false;draw(s);tick();fit()})
-socket.on('disconnect',()=>{main.inert=true;indicator.textContent='Genopretter forbindelsen…'})
+socket.on('state',s=>{
+ const previous=state
+ main.inert=false
+ if(previous?.rev===s.rev && previous.me===s.me && previous.host===s.host && !wasOffline)return
+ wasOffline=false
+ const before=motion.capture()
+ draw(s);tick();fit()
+ motion.play(previous,s,before)
+})
+let wasOffline=false
+socket.on('disconnect',()=>{wasOffline=true;main.inert=true;indicator.textContent='Genopretter forbindelsen…'})
 
 socket.on('play',rev=>{
  if(!tv||rev!==state.rev)return
