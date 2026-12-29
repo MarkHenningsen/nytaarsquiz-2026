@@ -76,6 +76,10 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
    await act(h,'pick',i);await act(h,'accept')
    if(i>=5&&i<=9){
      assert.equal(tv.g.priceGame,true)
+     assert.match(tv.g.media,/^lot-[0-4]\.jpg$/)
+     const img=await fetch(url+"/"+tv.g.media)
+     assert.equal(img.headers.get("content-type"),"image/jpeg")
+     assert.ok((await img.arrayBuffer()).byteLength>10000)
      assert.equal(tv.g.answer,undefined)
      const price=h.g.answer
      assert.ok(Number.isInteger(price))

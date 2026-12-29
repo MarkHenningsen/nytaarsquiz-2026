@@ -106,7 +106,8 @@ function draw(s){
    const points=(s.id%5+1)*100
    body+='<small class="category">'+s.categories[Math.floor(s.id/5)]+' · '+points+' point</small>'
    body+='<h2 class="question">'+s.question+'</h2>'
-   if((tv||p==='preview')&&s.media&&s.media.endsWith('.jpg'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
+   if(s.priceGame&&s.media&&p!=='reveal')body+='<figure class="lot"><img src="/'+encodeURIComponent(s.media)+'" alt="Illustration af varen"><figcaption>AI-illustration</figcaption></figure>'
+   else if(!s.priceGame&&s.media?.endsWith('.jpg')&&(tv||p==='preview'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
    if(s.media?.endsWith('.mp3')&&p==='open'){
      if(host)body+=button('Afspil på TV','play')
      if(tv)body+='<audio id="clip" controls src="/'+encodeURIComponent(s.media)+'"></audio>'

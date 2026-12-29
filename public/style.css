@@ -210,3 +210,16 @@ summary{padding:1em;color:var(--muted)}
 .tv .stage:has(.bidlist) .answer{padding:.38em;margin:.2em auto}
 #bid input{font-size:1.55em}
 .mobile .grid strong{line-height:1.1}
+.lot{margin:.5em auto;width:min(22svh,48vw);position:relative}
+.lot img{display:block;width:100%;aspect-ratio:1;border:var(--rule);border-radius:.7em}
+.lot figcaption{position:absolute;bottom:.4em;right:.4em;background:#09201fe6;color:#f6e8ca;font-size:.64em;padding:.2em .5em;border-radius:.4em}
+.tv .lot{width:34vh}
+.tv .stage:has(.lot) .question{font-size:1.75em;max-width:85%}
+.mobile .stage:has(.lot) .question{font-size:clamp(16px,2.4svh,21px);margin:.45em auto}
+@media(max-height:760px){
+ .mobile main:has(.lot){padding:0 0 .4em}
+ .mobile .lot{width:17svh}
+ .mobile #bid{margin:.5em auto;gap:.4em}
+ .mobile .stage:has(.lot) .answer{margin:.35em auto;padding:.4em}
+ .mobile .stage:has(.lot) p{margin:.35em auto}
+}
