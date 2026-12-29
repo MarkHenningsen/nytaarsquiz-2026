@@ -76,7 +76,8 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
    await act(h,'pick',i);await act(h,'accept')
    if(i>=5&&i<=9){
      assert.equal(tv.g.priceGame,true)
-     assert.equal(Boolean(tv.g.photoAlt),i!==8)
+     assert.ok(tv.g.photoAlt)
+     if(i===8){assert.equal(h.g.answer,19);assert.match(tv.g.question,/Anders And EKSTRA/)}
      assert.match(tv.g.media,/^lot-[0-4]\.jpg$/)
      const img=await fetch(url+"/"+tv.g.media)
      assert.equal(img.headers.get("content-type"),"image/jpeg")

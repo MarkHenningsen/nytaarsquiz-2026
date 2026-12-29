@@ -2,7 +2,7 @@
 
 Pristjek bruger udbudspriser fra DBA-søgeresultater set i december 2026. De enkelte annoncer kan være oprettet tidligere eller senere være fjernet. Facit er fastholdt her.
 
-100, 200, 300 og 500 point viser de indsendte annoncefotos. Æsken til 400 point er illustreret med AI.
+Alle fem felter viser de indsendte annoncefotos.
 
 ## Musik
 
@@ -17,7 +17,7 @@ Pristjek bruger udbudspriser fra DBA-søgeresultater set i december 2026. De enk
 - [100 point](https://www.dba.dk/recommerce/forsale/item/21363130) – Fire engelske telefonboks sparebøsser- sælges samlet. Hvad var DBA-prisen i 2026? **175 kr.**
 - [200 point](https://www.dba.dk/recommerce/forsale/item/27806401) – Udstoppede dyr, Tand fra Makohaj · Stor tand fra Makohaj. Tanden er: 3 cm. Hvad var DBA-prisen i 2026? **80 kr.**
 - [300 point](https://www.dba.dk/recommerce/forsale/item/23508365) – Rød original PostNord / PostDanmark postkasse / postboks i metal **14.000 kr.**
-- [400 point](https://www.dba.dk/recommerce/forsale/item/27910937) – En Holmegaard × Kay Bojesen-æske. Helt tom. Hvad ville sælgeren have for emballagen på DBA i 2026? **60 kr.**
+- 400 point – Anders And Ekstra nr. 7 fra juli 1982. **19 kr.** Annoncetekst, foto og udbudspris oplyst af værten. Den trykte pris på forsiden er 6,50 kr.
 - [500 point](https://www.dba.dk/recommerce/forsale/item/26882231) – Ét holografisk Dragonite-kort fra Pokémon Expedition, nr. 9, bedømt til PSA 7. Hvad lød DBA-prisen på i 2026? **14.000 kr.**
 
 ## Året der gik
