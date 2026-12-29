@@ -29,7 +29,34 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  }
  const [a,b]=players
  await act(h,'turn',a.g.me)
- await act(a,'pick',0)
+ async function deny(s,action,value){
+   const rev=s.g.rev
+   const response=once(s,'state')
+   s.emit('act',{action,value,rev})
+   await response
+   assert.equal(s.g.rev,rev)
+ }
+ await deny(a,'pick',0)
+ await deny(tv,'pick',0)
+ await act(h,'pick',0)
+ assert.equal(h.g.phase,'preview')
+ assert.ok(h.g.question&&h.g.answer)
+ assert.equal(h.g.since,undefined)
+ for(const client of [tv,...players]){
+   assert.equal(client.g.phase,'board')
+   assert.equal(client.g.id,null)
+   for(const k of ['answer','question','since','media'])assert.equal(client.g[k],undefined)
+ }
+ await deny(a,'accept')
+ await deny(a,'buzz')
+ await deny(a,'cancel')
+ await act(h,'cancel')
+ assert.deepEqual(h.g.used,[])
+ await act(h,'pick',0)
+ const start=Date.now()
+ await act(h,'accept')
+ assert.ok(tv.g.since>=start&&tv.g.question)
+ await deny(h,'accept')
  assert.ok(h.g.answer);assert.equal(tv.g.answer,undefined)
  const race=wait()
  for(const s of players)s.emit('act',{action:'buzz',rev:s.g.rev})
@@ -46,7 +73,7 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  assert.equal(tv.g.phase,'reveal');assert.ok(tv.g.answer)
  await act(h,'turn',a.g.me)
  for(let i=1;i<25;i++){
-   await act(i===1?a:b,'pick',i)
+   await act(h,'pick',i);await act(h,'accept')
    await act(b,'buzz');await act(h,'yes')
    assert.equal(h.g.turn,b.g.me)
    await act(h,'next')

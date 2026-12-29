@@ -28,7 +28,7 @@ Brug http://localhost:3000 i browseren. På samme private wi-fi kan du åbne PC'
 - PC på TV åbner `/display` i fuld skærm. Klik på lydknappen i lobbyen.
 - Værten åbner `/host` på mobilen og bruger HOST_KEY. Vælg starthold, når alle er klar.
 - En mobil pr. hold scanner QR eller åbner `/join`. Vælg navn og figur. Ved afbrydelse bruges samme browser. Test med separate browserprofiler.
-- Holdet med turen eller værten trykker på et felt. Alle kan buzze. Serverens første gyldige modtagelse vinder. Netværksforsinkelse kan påvirke rækkefølgen. Efter 20 sekunder kan værten give ekstra tid eller lukke manuelt.
+- Holdet med turen siger sit valg højt. Kun værten kan trykke på felterne og se spørgsmålet med facit på forhånd. Vælg et andet felt uden at bruge spørgsmålet, eller tryk på **Acceptér** for at vise spørgsmålet, starte de 20 sekunder og åbne buzzere for alle hold. Serverens første gyldige modtagelse vinder. Netværksforsinkelse kan påvirke rækkefølgen. Efter 20 sekunder kan værten give ekstra tid eller lukke manuelt.
 - Rigtigt giver feltets værdi og næste valg. Forkert koster værdien og låser holdet til næste spørgsmål. Hvis ingen rammer, vælger værten næste hold. Lige slutscore giver delt sejr.
 - Nulstil under Spilindstillinger før et nyt spil. Det sletter stillingen og alle hold.
 
@@ -49,3 +49,9 @@ Pristjek har fire regneopgaver med konstruerede priser og én målt timepris. Tj
 Ved tilmelding kan I vælge en figur, tage et foto med telefonens frontkamera eller vælge et billede. Kameraet åbner via telefonens egen filvælger, hvis browseren understøtter det. Træk og zoom inden tilmelding. Originalen forbliver på telefonen. Kun et kvadratisk miniaturebillede på 256 × 256 pixels sendes til serveren, der genkoder det som JPEG uden originalens metadata.
 
 Alle med spillets link kan se billederne. Brug kun billeder, som alle på billedet ønsker vist. Nulstil spillet efter festen for at slette billederne fra spillets datamappe. Fjernes et hold i lobbyen, slettes dets billede også. Kør npm ci efter opdateringen for at få den nye afhængighed jpeg-js.
+
+## Hvis en telefon går i dvale
+
+Åbn samme fane igen. Holdets adgang gemmes i browseren, og værtskoden gemmes i værtsfanen. En genindlæsning ændrer ikke point, svarret eller resterende tid. Når fanen bliver synlig, henter den spilstillingen igen. På HTTPS forsøger spillet at holde skærmen vågen, hvis enheden tillader det. Manuel lås og strømbesparelse kan stadig slukke skærmen.
+
+Brug samme domæne og browser, og undgå privat browsing. Hvis værtsfanen lukkes helt, kan værten logge ind igen med HOST_KEY. Ved servergenstart kræver gendannelse, at data er bevaret på en vedvarende volume. Nulstilling starter et nyt spil.

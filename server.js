@@ -46,7 +46,14 @@ function serve(key,dir){
  })
  function view(s){
    const {teams,...state}=g
-   const card=cards[g.id]
+   // The current selection stays private until a host accepts it.
+   if(state.phase==='preview'&&!s.data.host){
+     state.phase='board'
+     state.id=null
+   }
+   if(state.phase!=='open')delete state.since
+   else state.serverNow=Date.now()
+   const card=cards[state.id]
    s.emit('state',{...state,avatars,categories,me:teams.find(t=>t.token===s.data.token)?.id,
     teams:teams.map(({token,...t})=>t),question:card?.[0],
     media:card?.[2],answer:s.data.host||g.phase==='reveal'?card?.[1]:undefined,host:!!s.data.host})
@@ -66,6 +73,10 @@ function serve(key,dir){
    s.data.token=s.handshake.auth.token
    s.data.host=s.handshake.auth.key===key
    view(s)
+   s.on('sync',ack=>{
+     view(s)
+     if(typeof ack==='function')ack()
+   })
    s.on('join',(data,cb)=>{
      if(typeof cb!=='function')return
      const name=typeof data?.name==='string'?data.name.trim():''
@@ -97,8 +108,12 @@ function serve(key,dir){
      else if(h&&p==='lobby'&&a==='remove'&&team(v)){discard(team(v));g.teams=g.teams.filter(t=>t.id!==v)}
      else if(h&&a==='turn'&&team(v)&&g.teams.length>=2&&(p==='lobby'||p==='board'||(p==='reveal'&&!g.turn&&g.used.length<25))){
        g.turn=v;g.phase='board';g.id=null
-     }else if(p==='board'&&(h||me===g.turn)&&a==='pick'&&Number.isInteger(v)&&cards[v]&&!g.used.includes(v)){
-       g.id=v;g.out=[];g.phase='open';g.since=Date.now()
+     }else if(h&&p==='board'&&a==='pick'&&Number.isInteger(v)&&cards[v]&&!g.used.includes(v)){
+       g.id=v;g.phase='preview';delete g.since
+     }else if(h&&p==='preview'&&a==='cancel'){
+       g.id=null;g.phase='board'
+     }else if(h&&p==='preview'&&a==='accept'){
+       g.out=[];g.phase='open';g.since=Date.now()
      }else if(p==='open'&&a==='buzz'&&me&&!g.out.includes(me)){
        g.buzz=me;g.phase='judge'
      }else if(h&&p==='judge'&&['yes','no'].includes(a)){

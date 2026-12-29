@@ -3,7 +3,7 @@ const route=location.pathname.replace(/\/$/,'')
 const host=route==='/host', tv=route==='/display', player=route==='/join'
 document.body.className=tv?'tv':'mobile'
 const socket=io({auth:{key:host?sessionStorage.hostKey:null,token:player?localStorage.token:null}})
-let state,audio,clip
+let state,audio,clip,openedAt
 function send(action,value){
  if(socket.connected)socket.emit('act',{action,value,rev:state.rev})
 }
@@ -77,7 +77,8 @@ function draw(s){
    if(player)body+='<h1>I er med!</h1>Vent på quizmasteren'
    body+='<p>'+teams.length+' af 6 hold tilmeldt</p>'
  }else if(p==='board'){
-   body+='<h2 class="turn">'+(s.me===s.turn?'Vælg et felt':name(s.turn)+' <em>vælger</em>')+'</h2>'+board(s,host||s.turn===s.me)
+   const turn=host?'Vælg et felt':player&&s.me===s.turn?'Fortæl værten jeres valg':name(s.turn)+' <em>har turen</em>'
+   body+='<h2 class="turn">'+turn+'</h2>'+board(s,host)
    if(host)body+='<details><summary>Skift tur</summary>'+choose()+'</details>'
  }else if(p==='end'){
    body+='<small>Aftenens '+(order[0].score===order[1].score?'vindere':'vinder')+'</small><h1>'+order.filter(t=>t.score===order[0].score).map(title).join(' & ')+'</h1><h2>Godt nytår!</h2>'
@@ -85,12 +86,16 @@ function draw(s){
    const points=(s.id%5+1)*100
    body+='<small class="category">'+s.categories[Math.floor(s.id/5)]+' · '+points+' point</small>'
    body+='<h2 class="question">'+s.question+'</h2>'
-   if(tv&&s.media&&s.media.endsWith('.jpg'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
+   if((tv||p==='preview')&&s.media&&s.media.endsWith('.jpg'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
    if(s.media?.endsWith('.mp3')&&p==='open'){
      if(host)body+=button('Afspil på TV','play')
      if(tv)body+='<audio id="clip" controls src="/'+encodeURIComponent(s.media)+'"></audio>'
    }
    if(s.answer)body+='<div class="answer"><small>Facit</small>'+s.answer+'</div>'
+   if(host&&p==='preview'){
+     body+='<div class="preview-actions"><p>Kun du kan se spørgsmålet. TV’et viser stadig brættet.</p>'+
+      button('Acceptér · Start 20 sek.','accept')+button('Vælg et andet felt','cancel','','alt')+'</div>'
+   }
    if(p==='open'){
      if(player){
        const locked=s.out.includes(s.me)
@@ -114,7 +119,7 @@ function draw(s){
 function tick(){
  const timer=document.querySelector('#timer')
  if(timer){
-   const seconds=Math.min(20,Math.max(0,20-(Date.now()-state.since)/1000))
+   const seconds=Math.min(20,Math.max(0,20-(performance.now()-openedAt)/1000))
    timer.closest('.stage').classList.toggle('urgent',seconds<=5&&seconds>0)
    timer.textContent=Math.ceil(seconds)+' s'
    main.querySelector('.track div').style.transform='scaleX('+seconds/20+')'
@@ -124,14 +129,56 @@ setInterval(tick,100)
 socket.on('state',s=>{
  const previous=state
  main.inert=false
- if(previous?.rev===s.rev && previous.me===s.me && previous.host===s.host && !wasOffline)return
+
+ const reconnect=wasOffline
  wasOffline=false
+ if(s.phase==='open')openedAt=performance.now()-Math.max(0,(s.serverNow??Date.now())-s.since)
+ if(!reconnect&&previous?.rev===s.rev&&previous.me===s.me&&previous.host===s.host){tick();return}
+ // Keep the board perfectly still while the host previews or cancels.
+ if(!reconnect&&!host&&previous?.phase==='board'&&s.phase==='board'&&previous.turn===s.turn&&previous.room===s.room&&previous.me===s.me){
+   state=s
+   return
+ }
  const before=motion.capture()
  draw(s);tick();fit()
  motion.play(previous,s,before)
 })
-let wasOffline=false
-socket.on('disconnect',()=>{wasOffline=true;main.inert=true;indicator.textContent='Genopretter forbindelsen…'})
+let wasOffline=false,wakeLock,requesting=false,syncing=false
+function offline(){
+ wasOffline=true
+ main.inert=true
+ indicator.textContent='Genopretter forbindelsen…'
+}
+socket.on('disconnect',offline)
+socket.on('connect_error',offline)
+async function keepAwake(){
+ if(!navigator.wakeLock||wakeLock||requesting||document.hidden||!(tv||player||host))return
+ requesting=true
+ try{
+   wakeLock=await navigator.wakeLock.request('screen')
+   wakeLock.addEventListener('release',()=>{wakeLock=null},{once:true})
+ }catch{/* Battery saving or browser policy can prevent a screen lock. */}
+ finally{requesting=false}
+}
+function resume(){
+ if(document.hidden)return
+ keepAwake()
+ if(!socket.connected){socket.connect();return}
+ if(syncing)return
+ syncing=true
+ const id=socket.id
+ socket.timeout(2500).emit('sync',error=>{
+   syncing=false
+   // A sleeping phone can retain a dead WebSocket until the next heartbeat.
+   if(error&&socket.id===id&&!document.hidden)socket.disconnect().connect()
+ })
+}
+window.addEventListener('online',resume)
+window.addEventListener('offline',offline)
+window.addEventListener('pageshow',e=>{if(e.persisted)resume()})
+document.addEventListener('visibilitychange',resume)
+document.addEventListener('pointerdown',keepAwake)
+keepAwake()
 
 socket.on('play',rev=>{
  if(!tv||rev!==state.rev)return
