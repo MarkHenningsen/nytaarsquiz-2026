@@ -1,0 +1,148 @@
+const main=document.querySelector('main'),indicator=document.querySelector('#status')
+const route=location.pathname.replace(/\/$/,'')
+const host=route==='/host', tv=route==='/display', player=route==='/join'
+document.body.className=tv?'tv':'mobile'
+const socket=io({auth:{key:host?sessionStorage.hostKey:null,token:player?localStorage.token:null}})
+let state,audio,clip
+function send(action,value){
+ if(socket.connected)socket.emit('act',{action,value,rev:state.rev})
+}
+function button(label,act,value='',style='',off=false){
+ return '<button class="'+style+'" data-act="'+act+'" data-value="'+value+'" '+(off?'disabled':'')+'>'+label+'</button>'
+}
+main.onclick=e=>{
+ const b=e.target.closest('[data-act]')
+ if(!b)return
+ const {act,value}=b.dataset
+ if(act==='sound'){
+   audio=new AudioContext();audio.resume();b.remove();return
+ }
+ if(act==='remove'&&!confirm('Fjern holdet fra lobbyen?'))return
+ if(act==='reset'&&!confirm('Slet alle hold og point og start forfra?'))return
+ if(act==='buzz'&&e.detail)return
+ send(act,act==='pick'?Number(value):value)
+}
+main.onpointerdown=e=>{
+ if(e.target.matches('.buzz:enabled'))send('buzz')
+}
+function form(s){
+ if(main.querySelector('form'))return
+ main.innerHTML=host?'<h1>Quizmaster</h1><form><label>Værtskode<input type="password" name="key" required></label><button>Log ind</button><p>'+(sessionStorage.hostKey?'Forkert kode':'')+'</p></form>':
+ '<h1>Opret hold</h1><form><label>Spilkode<input required name="room" inputmode="numeric" maxlength="6"></label><label>Holdnavn<input name="name" required maxlength="20" placeholder="Fx De skarpe"></label>'+photoFields+'<div class="avatars">'+s.avatars.map((a,i)=>'<label><input type="radio" name="avatar" value="'+a+'" '+(!i?'checked':'')+'><span>'+badge(a)+'</span></label>').join('')+'</div><button type="submit">Vi er klar →</button><p role="alert"></p></form>'
+ const f=main.querySelector('form')
+ const photo=player?setupPhoto(f):null
+ if(player)f.elements.room.value=new URLSearchParams(location.search).get('room')||''
+ f.onsubmit=e=>{
+   e.preventDefault()
+   const data=Object.fromEntries(new FormData(f))
+   if(host){sessionStorage.hostKey=data.key;location.reload();return}
+   if(photo.busy)return
+   if(photo.active){data.avatar=s.avatars[0];data.photo=photo.encode()}
+   socket.emit('join',data,r=>{
+     if(r.error)f.querySelector('[role=alert]').textContent=r.error
+     else localStorage.token=socket.auth.token=r.token
+   })
+ }
+}
+function board(s,active){
+ return '<div class="grid">'+s.categories.map((cat,i)=>'<section><strong>'+icon(i)+cat+'</strong>'+[0,1,2,3,4].map(j=>{
+   const id=i*5+j, used=s.used.includes(id)
+   return button(used?'✦':(j+1)*100,'pick',id,used?'used':'tile',used||!active)
+ }).join('')+'</section>').join('')+'</div>'
+}
+function draw(s){
+ const old=state;state=s
+ if(clip)clip.pause()
+ document.querySelector('#clip')?.pause()
+ document.body.dataset.phase=s.phase
+ indicator.textContent=(host?'Quizmaster':tv?'Nytårsquiz 2026':player?'Hold':'Nytårsquiz')+(s.phase==='lobby'?'':'   ·   '+s.used.length+' / 25')
+ if(!host&&!tv&&!player){
+   main.innerHTML='<small>Nytårsquizzen 2026</small><h1>Året der gik</h1><a class="btn" href="/join">Spil med →</a><a class="btn alt" href="/display">Vis på TV</a><a class="btn alt" href="/host">Quizmaster</a>';return
+ }
+ if(host&&!s.host||player&&!s.me)return form(s)
+ if(tv&&audio&&s.phase==='judge'&&old?.phase==='open'){
+   const osc=audio.createOscillator(),gain=audio.createGain()
+   osc.frequency.value=620;gain.gain.value=.12;osc.connect(gain).connect(audio.destination);osc.start();osc.stop(audio.currentTime+.17)
+ }
+ const teams=s.teams,p=s.phase,team=id=>teams.find(t=>t.id===id)
+ const title=t=>portrait(t)+' '+t.name
+ const name=id=>team(id)?title(team(id)):''
+ const order=[...teams].sort((a,b)=>b.score-a.score)
+ const scores='<footer>'+order.map(t=>'<article class="'+(t.id===(s.buzz||s.turn)?'lit':'')+'">'+portrait(t)+'<span>'+t.name+'</span>'+(p==='lobby'?'':'<b>'+t.score+'</b>')+'</article>').join('')+'</footer>'
+ const choose=()=>'<h3>Hvem vælger næste felt?</h3>'+teams.map(t=>button(title(t),'turn',t.id,'alt')).join('')
+ let body=player?'<small class="me">'+name(s.me)+' · '+team(s.me).score+' point</small>':''
+ if(p==='lobby'){
+   if(tv)body+='<div class="lobby"><div><small>31. december 2026</small><h1>Året <em>der gik</em></h1><p>Scan koden med én mobil pr. hold</p><div class="code">'+s.room.slice(0,3)+' '+s.room.slice(3)+'</div><div class="url">'+location.host+'/join</div></div><div class="qr"><img alt="Scan for at deltage" src="/qr?url='+encodeURIComponent(location.origin)+'&room='+s.room+'"></div></div>'+(audio?'':button('Slå buzzerlyd til','sound','','alt sound'))
+   if(host)body+='<small>Spilkode '+s.room+'</small><h1>Vælg starthold</h1>'+(teams.length<2?'<p>Vent på mindst to hold</p>':'')+teams.map(t=>'<div class="row">'+button(title(t)+' starter','turn',t.id,'',teams.length<2)+button('Fjern','remove',t.id,'alt')+'</div>').join('')
+   if(player)body+='<h1>I er med!</h1>Vent på quizmasteren'
+   body+='<p>'+teams.length+' af 6 hold tilmeldt</p>'
+ }else if(p==='board'){
+   body+='<h2 class="turn">'+(s.me===s.turn?'Vælg et felt':name(s.turn)+' <em>vælger</em>')+'</h2>'+board(s,host||s.turn===s.me)
+   if(host)body+='<details><summary>Skift tur</summary>'+choose()+'</details>'
+ }else if(p==='end'){
+   body+='<small>Aftenens '+(order[0].score===order[1].score?'vindere':'vinder')+'</small><h1>'+order.filter(t=>t.score===order[0].score).map(title).join(' & ')+'</h1><h2>Godt nytår!</h2>'
+ }else{
+   const points=(s.id%5+1)*100
+   body+='<small class="category">'+s.categories[Math.floor(s.id/5)]+' · '+points+' point</small>'
+   body+='<h2 class="question">'+s.question+'</h2>'
+   if(tv&&s.media&&s.media.endsWith('.jpg'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
+   if(s.media?.endsWith('.mp3')&&p==='open'){
+     if(host)body+=button('Afspil på TV','play')
+     if(tv)body+='<audio id="clip" controls src="/'+encodeURIComponent(s.media)+'"></audio>'
+   }
+   if(s.answer)body+='<div class="answer"><small>Facit</small>'+s.answer+'</div>'
+   if(p==='open'){
+     if(player){
+       const locked=s.out.includes(s.me)
+       body+=button(locked?'Låst':'BUZZ','buzz','','buzz',locked)+(locked?'I kan buzze igen ved næste spørgsmål':'Tryk for at svare')
+     }else{
+       body+='<h2 class="live">'+(s.out.length?name(s.out.at(-1))+' −'+points+' · ':'')+'Buzz nu <b id="timer"></b></h2><div class="track"><div></div></div>'
+       if(host)body+=button('Luk spørgsmålet og vis facit','skip','','alt')
+     }
+   }
+   if(p==='judge'){
+     body+='<h2>'+(s.me===s.buzz?'I svarer nu!':name(s.buzz)+' svarer')+'</h2>'
+     if(host)body+='<div class="row">'+button('Rigtigt +'+points,'yes','','yes')+button('Forkert −'+points,'no','','no')+'</div>'
+   }
+   if(p==='reveal'){
+     body+='<h2>'+(s.turn?name(s.turn)+' +'+points:'Ingen ramte rigtigt')+'</h2>'
+     if(host)body+=s.used.length===25?button('Kår vinderen','next'):s.turn?button('Til brættet →','next'):choose()
+   }
+ }
+ main.innerHTML='<div class="stage">'+body+'</div>'+(!player||p==='end'||p==='lobby'?scores:'')+(host?'<details><summary>Spilindstillinger</summary>'+button('Nulstil spil','reset','','no')+'</details>':'')
+}
+function tick(){
+ const timer=document.querySelector('#timer')
+ if(timer){
+   const seconds=Math.min(20,Math.max(0,20-(Date.now()-state.since)/1000))
+   timer.textContent=Math.ceil(seconds)+' s'
+   main.querySelector('.track div').style.transform='scaleX('+seconds/20+')'
+ }
+}
+setInterval(tick,100)
+socket.on('state',s=>{main.inert=false;draw(s);tick();fit()})
+socket.on('disconnect',()=>{main.inert=true;indicator.textContent='Genopretter forbindelsen…'})
+
+socket.on('play',rev=>{
+ if(!tv||rev!==state.rev)return
+ clip=document.querySelector('#clip')
+ if(clip){
+   clip.currentTime=0
+   clip.play().catch(()=>indicator.textContent='Tryk på afspil på TV’et')
+ }
+})
+
+function fit(){
+ if(!tv)return
+ const stage=main.querySelector('.stage')
+ if(!stage)return
+ stage.style.fontSize=''
+ let size=parseFloat(getComputedStyle(stage).fontSize)
+ while(stage.scrollHeight>stage.clientHeight+1&&size>10){
+   size-=1
+   stage.style.fontSize=size+'px'
+ }
+}
+window.addEventListener('resize',fit)
+document.fonts.ready.then(fit)
+main.addEventListener('load',fit,true)

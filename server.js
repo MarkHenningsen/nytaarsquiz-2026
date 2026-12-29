@@ -1,0 +1,121 @@
+const express=require('express'), http=require('node:http'), fs=require('node:fs')
+const {randomUUID,randomInt}=require('node:crypto')
+const bank=require('./questions.json'), qr=require('qrcode')
+const categories=Object.keys(bank), cards=Object.values(bank).flat()
+if(categories.length!==5 || Object.values(bank).some(c=>c.length!==5)) throw Error('Brug 5 × 5 spørgsmål')
+const avatars=Array.from('🦊🐼🦁🐸🐙🐧🦄🐯🐝🐳🦉🐨')
+const jpeg=require('jpeg-js')
+function thumbnail(base64){
+ if(typeof base64!=='string'||base64.length>100000)throw Error()
+ const img=jpeg.decode(Buffer.from(base64,'base64'),{maxResolutionInMP:0.1,maxMemoryUsageInMB:12,tolerantDecoding:false})
+ if(img.width!==256||img.height!==256)throw Error()
+ return jpeg.encode({width:256,height:256,data:img.data},85).data
+}
+function fresh(){
+ return {room:String(randomInt(100000,1000000)),teams:[],rev:randomUUID(),phase:'lobby',used:[],out:[],turn:null,buzz:null,id:null}
+}
+function serve(key,dir){
+ if(!key||key.length<10) throw Error('Vælg HOST_KEY med mindst 10 tegn')
+ const file=dir+'/state.json'
+ if(dir) fs.mkdirSync(dir,{recursive:true})
+ let g=dir&&fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):fresh()
+ const app=express(),server=http.createServer(app)
+ const io=new (require('socket.io').Server)(server,{maxHttpBufferSize:128*1024})
+ app.use(express.static(__dirname+'/public'))
+ app.get(['/host','/display','/join'],(_,res)=>res.sendFile(__dirname+'/public/index.html'))
+ app.get('/health',(_,res)=>res.send('OK'))
+ app.get('/qr',async(req,res)=>{
+   const url=new URL(String(req.query.url))
+   if(url.host!==req.get('host')||!['http:','https:'].includes(url.protocol)) return res.sendStatus(400)
+   res.type('png').send(await qr.toBuffer(url.origin+'/join?room='+g.room,{width:640}))
+ })
+ const team=id=>g.teams.find(t=>t.id===id)
+ // Keep image bytes out of buzzer events and state snapshots.
+ const photos=new Map()
+ const photoPath=id=>dir+'/'+id+'.jpg'
+ function discard(t){
+   photos.delete(t.id)
+   if(dir&&t.photo)fs.rmSync(photoPath(t.id),{force:true})
+ }
+ app.get('/photo/:id',(req,res)=>{
+   const t=team(req.params.id)
+   if(!t?.photo)return res.sendStatus(404)
+   const image=dir?(fs.existsSync(photoPath(t.id))&&fs.readFileSync(photoPath(t.id))):photos.get(t.id)
+   if(!image)return res.sendStatus(404)
+   res.set({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}).type('jpg').send(image)
+ })
+ function view(s){
+   const {teams,...state}=g
+   const card=cards[g.id]
+   s.emit('state',{...state,avatars,categories,me:teams.find(t=>t.token===s.data.token)?.id,
+    teams:teams.map(({token,...t})=>t),question:card?.[0],
+    media:card?.[2],answer:s.data.host||g.phase==='reveal'?card?.[1]:undefined,host:!!s.data.host})
+ }
+ function publish(){
+   g.rev=randomUUID()
+   if(dir){
+     fs.writeFileSync(file+'.tmp',JSON.stringify(g),{mode:0o600})
+     fs.renameSync(file+'.tmp',file)
+   }
+   for(const s of io.sockets.sockets.values()) view(s)
+ }
+ function reveal(winner){
+   g.used.push(g.id); g.turn=winner; g.phase='reveal'; g.buzz=null
+ }
+ io.on('connection',s=>{
+   s.data.token=s.handshake.auth.token
+   s.data.host=s.handshake.auth.key===key
+   view(s)
+   s.on('join',(data,cb)=>{
+     if(typeof cb!=='function')return
+     const name=typeof data?.name==='string'?data.name.trim():''
+     if(g.phase!=='lobby'||g.teams.length>=6)return cb({error:'Tilmelding lukket'})
+     if(data?.room!==g.room)return cb({error:'Tjek koden på TV’et'})
+     if(!name||name.length>20||/[<>\p{C}]/u.test(name)||!avatars.includes(data.avatar))return cb({error:'Vælg navn og figur'})
+     if(g.teams.some(t=>t.name.toLowerCase()===name.toLowerCase()||t.token===s.data.token))return cb({error:'Holdet er allerede med'})
+     const id=randomUUID(),photo=!!data.photo
+     if(photo){
+       try{
+         const image=thumbnail(data.photo)
+         if(dir)fs.writeFileSync(photoPath(id),image,{mode:0o600})
+         else photos.set(id,image)
+       }catch{return cb({error:'Billedet kunne ikke gemmes. Prøv et andet eller vælg en figur.'})}
+     }
+     const token=s.data.token=randomUUID()
+     g.teams.push({name,avatar:data.avatar,score:0,token,id,photo})
+     cb({token});publish()
+   })
+   s.on('act',msg=>{
+     if(!msg||msg.rev!==g.rev)return view(s)
+     const {action:a,value:v}=msg, p=g.phase, h=s.data.host
+     const me=g.teams.find(t=>t.token===s.data.token)?.id
+     if(h&&a==='play'&&p==='open'&&cards[g.id]?.[2]?.endsWith('.mp3')){
+       io.emit('play',g.rev)
+       return
+     }
+     if(h&&a==='reset'){g.teams.forEach(discard);g=fresh()}
+     else if(h&&p==='lobby'&&a==='remove'&&team(v)){discard(team(v));g.teams=g.teams.filter(t=>t.id!==v)}
+     else if(h&&a==='turn'&&team(v)&&g.teams.length>=2&&(p==='lobby'||p==='board'||(p==='reveal'&&!g.turn&&g.used.length<25))){
+       g.turn=v;g.phase='board';g.id=null
+     }else if(p==='board'&&(h||me===g.turn)&&a==='pick'&&Number.isInteger(v)&&cards[v]&&!g.used.includes(v)){
+       g.id=v;g.out=[];g.phase='open';g.since=Date.now()
+     }else if(p==='open'&&a==='buzz'&&me&&!g.out.includes(me)){
+       g.buzz=me;g.phase='judge'
+     }else if(h&&p==='judge'&&['yes','no'].includes(a)){
+       team(g.buzz).score+=(a==='yes'?100:-100)*(1+g.id%5)
+       if(a==='yes')reveal(g.buzz)
+       else{
+         g.out.push(g.buzz);g.buzz=null;g.phase='open';g.since=Date.now()
+         if(g.out.length===g.teams.length)reveal(null)
+       }
+     }else if(h&&p==='open'&&a==='skip')reveal(null)
+     else if(h&&p==='reveal'&&a==='next'&&(g.turn||g.used.length===25)){
+       g.phase=g.used.length===25?'end':'board';g.id=null
+     }else return view(s)
+     publish()
+   })
+ })
+ return server
+}
+module.exports=serve
+if(require.main===module)serve(process.env.HOST_KEY,process.env.DATA_DIR||'./data').listen(process.env.PORT||3000,'0.0.0.0')
