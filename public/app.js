@@ -17,6 +17,7 @@ main.onclick=e=>{
  if(act==='sound'){
    audio=new AudioContext();audio.resume();b.remove();return
  }
+ if(act==='settle'&&state.bidCount<state.teams.length&&!confirm('Ikke alle har budt. Luk alligevel?'))return
  if(act==='remove'&&!confirm('Fjern holdet fra lobbyen?'))return
  if(act==='reset'&&!confirm('Slet alle hold og point og start forfra?'))return
  if(act==='buzz'&&e.detail)return
@@ -49,6 +50,25 @@ function board(s,active){
    const id=i*5+j, used=s.used.includes(id)
    return button(used?'✦':(j+1)*100,'pick',id,used?'used':'tile',used||!active)
  }).join('')+'</section>').join('')+'</div>'
+}
+const kroner=n=>n.toLocaleString('da-DK')+' kr.'
+function pricePanel(s,points){
+ const count=s.bidCount+' af '+s.teams.length+' bud'
+ if(s.phase==='preview')return '<p>DBA · Alle byder i hele kroner. Tættest på vinder.</p>'
+ if(s.phase==='open'){
+   let panel='<div class="live"><span id="count">'+count+'</span> · <b id="timer"></b></div><div class="track"><div></div></div>'
+   if(player){
+     if(s.myBid!==undefined)return panel+'<h2>Bud låst · '+kroner(s.myBid)+'</h2><p>Vent på afsløringen</p>'
+     return panel+'<form id="bid"><label>Jeres bud i hele kroner<input name="price" type="text" inputmode="numeric" pattern="[0-9]{1,8}" maxlength="8" placeholder="0" required></label><button>Lås bud</button></form>'
+   }
+   return panel+(host?button('Luk bud og vis pris','settle'):'<p>Byd på mobilen · Tættest på vinder</p>')
+ }
+ if(s.phase!=='reveal')return ''
+ const rows=[...s.teams].sort((a,b)=>Math.abs((s.bids[a.id]??Infinity)-s.answer)-Math.abs((s.bids[b.id]??Infinity)-s.answer))
+ return '<div class="bidlist">'+rows.map(t=>{
+   const win=s.winners.includes(t.id)
+   return '<div class="'+(win?'won':'')+'">'+t.name+'<b>'+(s.bids[t.id]===undefined?'Intet bud':kroner(s.bids[t.id]))+'</b>'+(win?' +'+points+' point':'')+'</div>'
+ }).join('')+'</div>'
 }
 function draw(s){
  const old=state;state=s
@@ -91,12 +111,13 @@ function draw(s){
      if(host)body+=button('Afspil på TV','play')
      if(tv)body+='<audio id="clip" controls src="/'+encodeURIComponent(s.media)+'"></audio>'
    }
-   if(s.answer)body+='<div class="answer"><small>Facit</small>'+s.answer+'</div>'
+   if(s.answer!=null)body+='<div class="answer"><small>'+(s.priceGame?'DBA · Udbudspris':'Facit')+'</small>'+(s.priceGame?kroner(s.answer):s.answer)+'</div>'
+   if(s.priceGame)body+=pricePanel(s,points)
    if(host&&p==='preview'){
      body+='<div class="preview-actions"><p>Kun du kan se spørgsmålet. TV’et viser stadig brættet.</p>'+
       button('Acceptér · Start 20 sek.','accept')+button('Vælg et andet felt','cancel','','alt')+'</div>'
    }
-   if(p==='open'){
+   if(p==='open'&&!s.priceGame){
      if(player){
        const locked=s.out.includes(s.me)
        body+=button(locked?'Låst':'BUZZ','buzz','','buzz',locked)+(locked?'I kan buzze igen ved næste spørgsmål':'Tryk for at svare')
@@ -110,12 +131,18 @@ function draw(s){
      if(host)body+='<div class="row">'+button('Rigtigt +'+points,'yes','','yes')+button('Forkert −'+points,'no','','no')+'</div>'
    }
    if(p==='reveal'){
-     body+='<h2 class="result">'+(s.turn?name(s.turn)+' +'+points:'Ingen ramte rigtigt')+'</h2>'
+     if(s.priceGame)body+='<h2 class="result">'+(s.winners.length>1?'Lige tæt · Alle vindere får fulde point':s.turn?name(s.turn)+' var tættest':'Ingen bud')+'</h2>'
+     else body+='<h2 class="result">'+(s.turn?name(s.turn)+' +'+points:'Ingen ramte rigtigt')+'</h2>'
      if(host)body+=s.used.length===25?button('Kår vinderen','next'):s.turn?button('Til brættet →','next'):choose()
    }
  }
  main.innerHTML='<div class="stage">'+body+'</div>'+(!player||p==='end'||p==='lobby'?scores:'')+(host?'<details><summary>Spilindstillinger</summary>'+button('Nulstil spil','reset','','no')+'</details>':'')
 }
+main.addEventListener('submit',e=>{
+ if(e.target.id!=='bid')return
+ e.preventDefault()
+ send('bid',Number(e.target.elements.price.value))
+})
 function tick(){
  const timer=document.querySelector('#timer')
  if(timer){
@@ -133,7 +160,13 @@ socket.on('state',s=>{
  const reconnect=wasOffline
  wasOffline=false
  if(s.phase==='open')openedAt=performance.now()-Math.max(0,(s.serverNow??Date.now())-s.since)
- if(!reconnect&&previous?.rev===s.rev&&previous.me===s.me&&previous.host===s.host){tick();return}
+ if(!reconnect&&previous?.rev===s.rev&&previous.me===s.me&&previous.host===s.host&&previous.myBid===s.myBid){
+   // Keep the keyboard and any unfinished amount intact while other teams bid.
+   state=s
+   const count=main.querySelector('#count')
+   if(count)count.textContent=s.bidCount+' af '+s.teams.length+' bud'
+   tick();return
+ }
  // Keep the board perfectly still while the host previews or cancels.
  if(!reconnect&&!host&&previous?.phase==='board'&&s.phase==='board'&&previous.turn===s.turn&&previous.room===s.room&&previous.me===s.me){
    state=s

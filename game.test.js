@@ -74,7 +74,39 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  await act(h,'turn',a.g.me)
  for(let i=1;i<25;i++){
    await act(h,'pick',i);await act(h,'accept')
-   await act(b,'buzz');await act(h,'yes')
+   if(i>=5&&i<=9){
+     assert.equal(tv.g.priceGame,true)
+     assert.equal(tv.g.answer,undefined)
+     const price=h.g.answer
+     assert.ok(Number.isInteger(price))
+     if(i===5){
+       await deny(a,'buzz');await deny(a,'bid',-1)
+       assert.equal(h.g.bidCount,0)
+       const rev=h.g.rev
+       const done=Promise.all(clients.map(client=>new Promise(resolve=>{
+         const check=g=>{if(g.bidCount===2){client.off('state',check);resolve()}}
+         client.on('state',check)
+       })))
+       a.emit('act',{action:'bid',value:price-10,rev})
+       b.emit('act',{action:'bid',value:price+10,rev})
+       await done
+       assert.equal(h.g.bids,undefined)
+       await act(h,'settle')
+       assert.equal(tv.g.winners.length,2)
+       assert.equal(tv.g.turn,null)
+       await act(h,'turn',b.g.me);continue
+     }
+     await act(b,'bid',price+1)
+     assert.equal(b.g.myBid,price+1)
+     assert.equal(a.g.myBid,undefined);assert.equal(tv.g.bids,undefined)
+     await deny(b,'bid',price)
+     assert.equal(b.g.myBid,price+1)
+     await act(a,'bid',price-5)
+     await act(h,'settle')
+     assert.equal(tv.g.bids[b.g.me],price+1)
+   }else{
+     await act(b,'buzz');await act(h,'yes')
+   }
    assert.equal(h.g.turn,b.g.me)
    await act(h,'next')
  }

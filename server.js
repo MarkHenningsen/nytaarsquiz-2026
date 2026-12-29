@@ -19,6 +19,7 @@ function serve(key,dir){
  const file=dir+'/state.json'
  if(dir) fs.mkdirSync(dir,{recursive:true})
  let g=dir&&fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):fresh()
+ if(g.phase==='open'&&Number.isInteger(cards[g.id]?.[1]))g.bids??={}
  const app=express(),server=http.createServer(app)
  const io=new (require('socket.io').Server)(server,{maxHttpBufferSize:128*1024})
  app.use(express.static(__dirname+'/public'))
@@ -45,21 +46,30 @@ function serve(key,dir){
    res.set({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}).type('jpg').send(image)
  })
  function view(s){
-   const {teams,...state}=g
+   const {teams,bids={},...state}=g
    // The current selection stays private until a host accepts it.
    if(state.phase==='preview'&&!s.data.host){
      state.phase='board'
      state.id=null
    }
+   if(state.id==null)delete state.winners
    if(state.phase!=='open')delete state.since
    else state.serverNow=Date.now()
    const card=cards[state.id]
-   s.emit('state',{...state,avatars,categories,me:teams.find(t=>t.token===s.data.token)?.id,
+   const me=teams.find(t=>t.token===s.data.token)?.id
+   if(Number.isInteger(card?.[1])){
+     state.priceGame=true
+     state.bidCount=Object.keys(bids).length
+     if(me)state.myBid=bids[me]
+     if(state.phase==='reveal'){state.bids=bids;state.winners??=[]}
+   }
+   s.emit('state',{...state,avatars,categories,me,
     teams:teams.map(({token,...t})=>t),question:card?.[0],
     media:card?.[2],answer:s.data.host||g.phase==='reveal'?card?.[1]:undefined,host:!!s.data.host})
  }
- function publish(){
-   g.rev=randomUUID()
+ function publish(advance=true){
+   // Bids belong to the same round even when submitted simultaneously.
+   if(advance)g.rev=randomUUID()
    if(dir){
      fs.writeFileSync(file+'.tmp',JSON.stringify(g),{mode:0o600})
      fs.renameSync(file+'.tmp',file)
@@ -100,6 +110,22 @@ function serve(key,dir){
      if(!msg||msg.rev!==g.rev)return view(s)
      const {action:a,value:v}=msg, p=g.phase, h=s.data.host
      const me=g.teams.find(t=>t.token===s.data.token)?.id
+     const price=cards[g.id]?.[1]
+     if(p==='open'&&Number.isInteger(price)){
+       if(a==='bid'&&me&&Number.isSafeInteger(v)&&v>=0&&v<=99999999&&g.bids[me]===undefined){
+         g.bids[me]=v
+         return publish(false)
+       }
+       if(h&&a==='settle'){
+         const entries=Object.entries(g.bids)
+         const closest=Math.min(...entries.map(([,amount])=>Math.abs(amount-price)))
+         g.winners=entries.filter(([,amount])=>Math.abs(amount-price)===closest).map(([id])=>id)
+         for(const id of g.winners)team(id).score+=100*(1+g.id%5)
+         reveal(g.winners.length===1?g.winners[0]:null)
+         return publish()
+       }
+       if(!h||a!=='reset')return view(s)
+     }
      if(h&&a==='play'&&p==='open'&&cards[g.id]?.[2]?.endsWith('.mp3')){
        io.emit('play',g.rev)
        return
@@ -109,11 +135,11 @@ function serve(key,dir){
      else if(h&&a==='turn'&&team(v)&&g.teams.length>=2&&(p==='lobby'||p==='board'||(p==='reveal'&&!g.turn&&g.used.length<25))){
        g.turn=v;g.phase='board';g.id=null
      }else if(h&&p==='board'&&a==='pick'&&Number.isInteger(v)&&cards[v]&&!g.used.includes(v)){
-       g.id=v;g.phase='preview';delete g.since
+       g.id=v;g.bids={};delete g.winners;g.phase='preview';delete g.since
      }else if(h&&p==='preview'&&a==='cancel'){
        g.id=null;g.phase='board'
      }else if(h&&p==='preview'&&a==='accept'){
-       g.out=[];g.phase='open';g.since=Date.now()
+       g.out=[];g.bids={};g.phase='open';g.since=Date.now()
      }else if(p==='open'&&a==='buzz'&&me&&!g.out.includes(me)){
        g.buzz=me;g.phase='judge'
      }else if(h&&p==='judge'&&['yes','no'].includes(a)){

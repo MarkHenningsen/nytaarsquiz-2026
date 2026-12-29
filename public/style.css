@@ -201,3 +201,12 @@ summary{padding:1em;color:var(--muted)}
 .mobile[data-phase=preview] main{padding-top:0}
 .mobile[data-phase=preview] .answer{margin:.7em 0;padding:.75em 0}
 .mobile[data-phase=preview] #media{max-width:95%}
+.bidlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em;width:100%;margin:.5em auto}
+.bidlist div{padding:.45em;background:#082525;border:var(--rule);border-radius:.4em}
+.bidlist b{display:block;color:var(--gold)}
+.bidlist .won{border-color:var(--gold);background:#164340;color:#a4f5c2}
+.tv .bidlist{width:80%;grid-template-columns:repeat(3,minmax(0,1fr));font-size:.92em}
+.tv .stage:has(.bidlist) .question{font:500 1.28em DM}
+.tv .stage:has(.bidlist) .answer{padding:.38em;margin:.2em auto}
+#bid input{font-size:1.55em}
+.mobile .grid strong{line-height:1.1}

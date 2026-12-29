@@ -36,13 +36,11 @@ Brug http://localhost:3000 i browseren. På samme private wi-fi kan du åbne PC'
 
 Redigér questions.json før spillet. Behold fem kategorier med fem felter hver i stigende rækkefølge. Eksempel med eget medie, som du har lov at dele, er `["Hvem synger?", "Facit", "klip1.mp3"]`. Læg filen i public. Brug .jpg til billeder. Alt i public er offentligt. Værten kan starte klippet, og hvis browseren blokerer lyd, kan PC'en starte det. Der medfølger ingen musikfiler. Start et nyt spil efter ændringer.
 
-Pristjek har fire regneopgaver med konstruerede priser og én målt timepris. Tjek eventuelt årets sidste dage og opdatér skæringsdatoen. Kilder til udvalgte spørgsmål
+### Pristjek
 
-- https://supertilbud.dk/elpriser/ (DK1, gennemsnit af kvarterspriser inkl. moms)
-- https://www.sonymusic.ca/press_release/harry-styles-returns-with-aperture-new-single-and-music-video-out-now
-- https://press.atlanticrecords.com/sites/g/files/g2000014001/files/2026-01/Bruno%20Mars%20-%20_I%20Just%20Might_%20Single_Video%20-%201.9.26.pdf
-- https://www.youtube.com/watch?v=vKCsNbrt5yI (DR, Dansk Melodi Grand Prix)
-- https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/estadio-azteca-mexico-city-host-opening-match-world-cup-2026
+Angiv facit som et helt tal i kroner uden anførselstegn for at aktivere bud i stedet for buzzer. Alle hold sender ét skjult bud hver. Både over- og underbud tæller. Værten lukker buddene manuelt, også efter de vejledende 20 sekunder. Alle hold med mindst afstand til prisen får feltets fulde point. Ingen minuspoint. Ved lighed eller ingen bud vælger værten næste hold.
+
+Se [kilder og priser](KILDER.md). Nulstil et gammelt testspil, før I bruger det nye bræt.
 
 ## Holdfoto
 
