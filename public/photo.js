@@ -18,7 +18,7 @@ const photoFields=`
 </fieldset>
 <span class="or">Eller vælg en figur</span>`
 function portrait(t){
- return t.photo?'<i class="portrait"><img src="/photo/'+t.id+'" alt=""></i>':badge(t.avatar)
+ return t.photo?'<i class="team-photo"><img src="/photo/'+t.id+'" alt=""></i>':badge(t.avatar)
 }
 function setupPhoto(f){
  const crop=f.querySelector('.crop'),canvas=crop.querySelector('canvas'),ctx=canvas.getContext('2d')

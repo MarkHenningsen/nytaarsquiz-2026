@@ -137,6 +137,10 @@ summary{padding:1em;color:var(--muted)}
 .tv footer:has(article:nth-child(5)) article span{order:-1;width:100%;text-wrap:balance;line-height:1.13}
 .tv footer:has(article:nth-child(5)) article i{font-size:.84em}
 .tv footer:has(article:nth-child(5)) article b{font-size:1.45em}
+.tv[data-phase=lobby] footer article{flex:1 1 0;max-width:13em;display:flex;flex-flow:row nowrap;justify-content:center;align-items:center;text-align:left;gap:.55em;padding-inline:.4em}
+.tv[data-phase=lobby] footer article i{font-size:1.5em;margin:0;flex:none}
+.tv[data-phase=lobby] footer article span{order:0;width:auto;min-width:0;max-height:2.5em;text-wrap:balance;line-height:1.2}
+
 .tv[data-phase=reveal] .question{font-size:2em;margin:.4em auto}
 .tv[data-phase=reveal] .answer{margin:.4em auto;padding:.65em}
 .tv[data-phase=reveal] .stage h2:not(.question){font-size:1.15em}
@@ -168,8 +172,9 @@ summary{padding:1em;color:var(--muted)}
 .crop input{padding:0;accent-color:var(--gold);margin:4px 0;height:24px}
 .clear{background:none;color:var(--gold);padding:8px 0;text-align:left;border:none;margin:0;text-decoration:underline}
 .photos .hint{font-size:13px;line-height:1.4;margin:12px 0 20px}
-.portrait{overflow:hidden;border-color:var(--gold)}
-.portrait img{width:100%;height:100%;object-fit:cover}
+/* Keep the avatar's square independent of full-size question images. */
+i.team-photo{width:2em;height:2em;min-width:2em;overflow:hidden;border-color:var(--gold);padding:0;margin:0}
+i.team-photo img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;object-position:center;border-radius:inherit;margin:0}
 .mobile main:has(.photos){padding-top:0}
 .mobile main:has(.photos) h1{font-size:2.1em;margin:.2em 0}
 .mobile form:has(.photos){margin:1em 0}
@@ -240,11 +245,11 @@ summary{padding:1em;color:var(--muted)}
 .offers>div:first-child{color:var(--gold)}
 .offers span:first-child{text-align:left}
 .offers .closest{color:#a4f5c2;background:#164340}
-.portrait{margin:.4em auto}
-.portrait img{display:block;height:32vh;border-radius:.5em;margin:auto}
-.portrait figcaption,.playNote{font-size:.72em;color:var(--muted);margin:.4em 0}
-.tv .stage:has(.portrait) .question{font-size:1.55em}
-.mobile .portrait img{height:23svh}
+.question-portrait{margin:.4em auto;max-width:100%}
+.question-portrait img{display:block;height:32vh;width:auto;max-width:100%;object-fit:contain;border-radius:.5em;margin:auto}
+.question-portrait figcaption,.playNote{font-size:.72em;color:var(--muted);margin:.4em 0}
+.tv .stage:has(.question-portrait) .question{font-size:1.55em}
+.mobile .question-portrait img{height:23svh}
 .musicSetup{width:min(94vw,480px);background:#082525;color:var(--cream);border:var(--rule);border-radius:1em}
 .musicSetup::backdrop{background:#031515da}
 .musicSetup form{margin:0}

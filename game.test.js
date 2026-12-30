@@ -17,11 +17,27 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  }
  const h=await connect({key:'test-key-123'}),tv=await connect()
  const players=[]
+ const jpeg=require('jpeg-js')
+ const pixels=Buffer.alloc(256*256*4)
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+   const k=(y*256+x)*4
+   pixels[k]=x; pixels[k+1]=y; pixels[k+2]=128; pixels[k+3]=255
+ }
+ const photo=jpeg.encode({width:256,height:256,data:pixels},82).data.toString('base64')
  const wait=()=>Promise.all(clients.map(s=>once(s,'state')))
  for(let i=0;i<6;i++){
    const s=await connect(),update=wait()
-   const r=await s.emitWithAck('join',{room:h.g.room,name:'Hold'+i,avatar:h.g.avatars[i]})
+   const r=await s.emitWithAck('join',{room:h.g.room,name:'Hold'+i,avatar:h.g.avatars[i],...(i%2===0?{photo}:{})})
    assert.ok(r.token);await update;players.push(s)
+ }
+ for(let i=0;i<6;i++){
+   const team=tv.g.teams.find(t=>t.id===players[i].g.me)
+   if(i%2!==0){assert.equal(team.photo,false);continue}
+   assert.equal(team.photo,true)
+   const image=await fetch(url+'/photo/'+team.id)
+   assert.equal(image.headers.get('content-type'),'image/jpeg')
+   const decoded=jpeg.decode(Buffer.from(await image.arrayBuffer()))
+   assert.equal(decoded.width,256);assert.equal(decoded.height,256)
  }
  async function act(s,action,value){
    const update=wait()

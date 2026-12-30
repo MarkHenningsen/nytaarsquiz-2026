@@ -125,7 +125,7 @@ function draw(s){
    if(details.length&&p!=='reveal')body+='<div class="adcopy">'+details.join('<br>')+'</div>'
    if(s.priceGame&&s.photoAlt&&p!=="reveal")body+='<figure class="lot original"><img src="/'+encodeURIComponent(s.media)+'" alt="'+s.photoAlt+'"></figure>'
    else if(s.priceGame&&s.media&&p!=='reveal')body+='<figure class="lot"><img src="/'+encodeURIComponent(s.media)+'" alt="Illustration af varen"><figcaption>AI-illustration</figcaption></figure>'
-   else if(s.media==='film-300.jpg'&&p!=='reveal')body+='<figure class="portrait"><img src="/film-300.jpg" alt="Skuespilleren i rollen som Ryland Grace"><figcaption>Foto © Gage Skidmore · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></figcaption></figure>'
+   else if(s.media==='film-300.jpg'&&p!=='reveal')body+='<figure class="question-portrait"><img src="/film-300.jpg" alt="Skuespilleren i rollen som Ryland Grace"><figcaption>Foto © Gage Skidmore · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></figcaption></figure>'
    else if(!s.priceGame&&s.media?.endsWith('.jpg')&&(tv||p==='preview'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
    const songOpen=p==='open'&&s.categories[Math.floor(s.id/5)]==='Musik'
    if(songOpen&&(tv||host)){
