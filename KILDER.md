@@ -61,7 +61,8 @@ De otte DBA-priser er udbudspriser aflæst 30. december 2026. Fotos er fra de ko
 - [James Van Der Beek](https://apnews.com/article/8668938cf9ee4a4608a0750c0ee3abd3)
 - [Michael B. Jordan – Oscar 2026](https://www.oscars.org/oscars/ceremonies/2026)
 - [Pixars Hoppers](https://movies.disney.com/hoppers)
-- [Vinter-OL 2026](https://support.olympics.com/hc/en-gb/articles/43002165477267-Where-and-when-will-the-2026-Olympic-Winter-Games-take-place/) og [Nazgul på målfotoet](https://www.kpbs.org/news/2026/02/18/surprise-4-legged-olympic-competitor-wows-cross-country-fans)
+- [Vinter-OL 2026](https://support.olympics.com/hc/en-gb/articles/43002165477267-Where-and-when-will-the-2026-Olympic-Winter-Games-take-place/)
+- [Brylluppet under Super Bowl 2026 – AP](https://apnews.com/article/2c3e605f21ffc2dd15d71a8322c167b6)
 - [Chokoladetog og pull-ups](https://www.guinnessworldrecords.com/news/2026/12/best-world-records-of-2026-from-huge-chocolate-sculpture-to-woman-with-the-longest-hair)
 
 Billedlicenser (skalerede/JPEG-komprimerede kopier bevarer originalens licens):
