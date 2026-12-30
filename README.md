@@ -54,8 +54,10 @@ Alle med spillets link kan se billederne. Brug kun billeder, som alle på billed
 
 Brug samme domæne og browser, og undgå privat browsing. Hvis værtsfanen lukkes helt, kan værten logge ind igen med HOST_KEY. Ved servergenstart kræver gendannelse, at data er bevaret på en vedvarende volume. Nulstilling starter et nyt spil.
 
-## YouTube på værtsmobilen
+## Musik på værtsmobilen
 
-Åbn YouTube-knappen i lobbyen, på brættet eller i forhåndsvisningen af et musikfelt. Gem et link pr. sang, eventuelt med starttid fra YouTubes delingsmenu. Brug videoer du må afspille, hvor indlejring er tilladt. Linkene gemmes kun i værtsbrowseren og kan slettes ved at tømme felterne og gemme.
+Åbn **Musik · Vælg lydfiler** i lobbyen, på brættet eller i forhåndsvisningen. Vælg dine egne lydfiler og tryk **Gem**. Filerne gemmes i browserens lokale database på værtsmobilen. Du kan fjerne dem i samme menu. Ingen filer sendes til serveren. Tilslut eventuelt en højttaler.
 
-Når værten accepterer, starter tiden med det samme. Værtsmobilen forsøger at afspille videoen med lyd. Tilslut eventuelt en højttaler. Tryk på afspil i videoen, hvis browseren blokerer autostart. Videoen stopper ved buzz og starter forfra fra det valgte tidspunkt ved forkert svar. TV og hold ser kun tekstspørgsmålet. Uden links fungerer felterne som almindelige spørgsmål. Afprøv videoerne inden spillet, da reklamer og indlæsningsforsinkelser kan tage tid.
+Når værten accepterer, starter tiden, og mobilen forsøger at afspille lyd uden video. Tryk på afspil, hvis browseren blokerer lyd. Et buzz stopper lyden, og ved forkert svar starter klippet forfra. Hold og TV ser ingen afspiller. Uden lyd kan spørgsmålene besvares ud fra teksten.
+
+YouTube er slået fra som standard. Hvis du aktivt vælger at vise video på værtsmobilen, bruges dine gemte links kun for felter uden lydfil. En synlig video kan afsløre titlen på værtsmobilen.

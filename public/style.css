@@ -248,3 +248,11 @@ summary{padding:1em;color:var(--muted)}
 .musicSetup p{font-size:.9em;color:var(--muted)}
 .musicSetup input{padding:.65em;margin-bottom:.75em}
 #youtube{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:none;margin:.5em auto}
+.musicSetup input[type=checkbox]{display:inline-block;width:auto;margin:.5em;vertical-align:middle}
+.musicSetup section label:not([hidden]){display:block}
+.musicSetup section label:has(input[type=checkbox]){color:var(--gold);margin:-.6em 0 1em;font-size:.85em}
+.musicSetup #videos{margin-top:1em}
+.record{height:25vh;aspect-ratio:1;border-radius:50%;margin:.65em auto;box-shadow:0 0 0 1px var(--brass),0 .5em 2em #0005;background:radial-gradient(circle,#062222 3%,#fae2ad 3.4%,#c79449 25%,#332e22 26%,transparent 27%),repeating-radial-gradient(circle,transparent 0 2px,#e6c28622 3px 4px),conic-gradient(#040e11,#50615e 14%,#051316 26% 50%,#50615e 64%,#051316 76%,#040e11)}
+.mobile .record{height:14svh}
+@keyframes spinDisc{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.record{animation:spinDisc 5s linear infinite}}
