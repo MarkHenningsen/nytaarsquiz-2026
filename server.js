@@ -61,8 +61,10 @@ function serve(key,dir){
      state.priceGame=true
      state.bidCount=Object.keys(bids).length
      if(me)state.myBid=bids[me]
-     if(state.phase==='reveal'){state.bids=bids;state.winners??=[]}
+     if(s.data.host||state.phase==='reveal')state.bids=bids
+     if(state.phase==='reveal')state.winners??=[]
    }
+   if(s.data.host)state.songs=bank.Musik.map(c=>c[1])
    s.emit('state',{...state,avatars,categories,me,
     teams:teams.map(({token,...t})=>t),question:card?.[0],
     media:card?.[2],photoAlt:card?.[3],answer:s.data.host||g.phase==='reveal'?card?.[1]:undefined,host:!!s.data.host})

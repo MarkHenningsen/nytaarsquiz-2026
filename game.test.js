@@ -40,6 +40,8 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  await deny(tv,'pick',0)
  await act(h,'pick',0)
  assert.equal(h.g.phase,'preview')
+ assert.equal(h.g.songs.length,5)
+ for(const c of [tv,...players])assert.equal(c.g.songs,undefined)
  assert.ok(h.g.question&&h.g.answer)
  assert.equal(h.g.since,undefined)
  for(const client of [tv,...players]){
@@ -96,7 +98,8 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
        a.emit('act',{action:'bid',value:price-10,rev})
        b.emit('act',{action:'bid',value:price+10,rev})
        await done
-       assert.equal(h.g.bids,undefined)
+       assert.deepEqual(h.g.bids,{[a.g.me]:price-10,[b.g.me]:price+10})
+       for(const client of [tv,...players])assert.equal(client.g.bids,undefined)
        await act(h,'settle')
        assert.equal(tv.g.winners.length,2)
        assert.equal(tv.g.turn,null)

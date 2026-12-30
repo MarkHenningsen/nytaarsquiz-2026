@@ -14,6 +14,7 @@ main.onclick=e=>{
  const b=e.target.closest('[data-act]')
  if(!b)return
  const {act,value}=b.dataset
+ if(act==='music'){music.setup(state);return}
  if(act==='sound'){
    audio=new AudioContext();audio.resume();b.remove();return
  }
@@ -52,6 +53,14 @@ function board(s,active){
  }).join('')+'</section>').join('')+'</div>'
 }
 const kroner=n=>n.toLocaleString('da-DK')+' kr.'
+function standings(s){
+ const distance=t=>Math.abs((s.bids[t.id]??Infinity)-s.answer)
+ const rows=[...s.teams].sort((a,b)=>distance(a)-distance(b))
+ return '<div class="offers" aria-live="polite"><div><span>Hold</span><span>Bud</span><span>Fra pris</span></div>'+rows.map(t=>{
+   const d=distance(t),sent=Number.isFinite(d)
+   return '<div class="'+(sent&&d===distance(rows[0])?'closest':'')+'"><span>'+t.name+'</span><span>'+(sent?kroner(s.bids[t.id]):'Venter')+'</span><span>'+(sent?kroner(d):'—')+'</span></div>'
+ }).join('')+'</div>'
+}
 function pricePanel(s,points){
  const count=s.bidCount+' af '+s.teams.length+' bud'
  if(s.phase==='preview')return '<p>DBA · Alle byder i hele kroner. Tættest på vinder.</p>'
@@ -61,13 +70,14 @@ function pricePanel(s,points){
      if(s.myBid!==undefined)return panel+'<h2>Bud låst · '+kroner(s.myBid)+'</h2><p>Vent på afsløringen</p>'
      return panel+'<form id="bid"><label>Jeres bud i hele kroner<input name="price" type="text" inputmode="numeric" pattern="[0-9]{1,8}" maxlength="8" placeholder="0" required></label><button>Lås bud</button></form>'
    }
-   return panel+(host?button('Luk bud og vis pris','settle'):'<p>Byd på mobilen · Tættest på vinder</p>')
+   return panel+(host?standings(s)+button('Luk bud og vis pris','settle'):'<p>Byd på mobilen · Tættest på vinder</p>')
  }
  if(s.phase!=='reveal')return ''
  const rows=[...s.teams].sort((a,b)=>Math.abs((s.bids[a.id]??Infinity)-s.answer)-Math.abs((s.bids[b.id]??Infinity)-s.answer))
  return '<div class="bidlist">'+rows.map(t=>{
    const win=s.winners.includes(t.id)
-   return '<div class="'+(win?'won':'')+'">'+t.name+'<b>'+(s.bids[t.id]===undefined?'Intet bud':kroner(s.bids[t.id]))+'</b>'+(win?' +'+points+' point':'')+'</div>'
+   const gap=s.bids[t.id]===undefined?'':' · '+kroner(Math.abs(s.bids[t.id]-s.answer))+' fra'
+   return '<div class="'+(win?'won':'')+'">'+t.name+'<b>'+(s.bids[t.id]===undefined?'Intet bud':kroner(s.bids[t.id])+gap)+'</b>'+(win?' +'+points+' point':'')+'</div>'
  }).join('')+'</div>'
 }
 function draw(s){
@@ -110,7 +120,9 @@ function draw(s){
    if(details.length&&p!=='reveal')body+='<div class="adcopy">'+details.join('<br>')+'</div>'
    if(s.priceGame&&s.photoAlt&&p!=="reveal")body+='<figure class="lot original"><img src="/'+encodeURIComponent(s.media)+'" alt="'+s.photoAlt+'"></figure>'
    else if(s.priceGame&&s.media&&p!=='reveal')body+='<figure class="lot"><img src="/'+encodeURIComponent(s.media)+'" alt="Illustration af varen"><figcaption>AI-illustration</figcaption></figure>'
+   else if(s.media==='film-300.jpg'&&p!=='reveal')body+='<figure class="portrait"><img src="/film-300.jpg" alt="Skuespilleren i rollen som Ryland Grace"><figcaption>Foto © Gage Skidmore · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></figcaption></figure>'
    else if(!s.priceGame&&s.media?.endsWith('.jpg')&&(tv||p==='preview'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
+   if(host&&p==='open'&&s.songs[s.id])body+=music.embed(s)
    if(s.media?.endsWith('.mp3')&&p==='open'){
      if(host)body+=button('Afspil på TV','play')
      if(tv)body+='<audio id="clip" controls src="/'+encodeURIComponent(s.media)+'"></audio>'
@@ -140,6 +152,7 @@ function draw(s){
      if(host)body+=s.used.length===25?button('Kår vinderen','next'):s.turn?button('Til brættet →','next'):choose()
    }
  }
+ if(host&&['lobby','board','preview'].includes(p)&&(p!=='preview'||s.songs[s.id]))body+=button('YouTube · '+music.count(s)+' af 5 sange','music','','alt')
  main.innerHTML='<div class="stage">'+body+'</div>'+(!player||p==='end'||p==='lobby'?scores:'')+(host?'<details><summary>Spilindstillinger</summary>'+button('Nulstil spil','reset','','no')+'</details>':'')
 }
 main.addEventListener('submit',e=>{
@@ -169,6 +182,7 @@ socket.on('state',s=>{
    state=s
    const count=main.querySelector('#count')
    if(count)count.textContent=s.bidCount+' af '+s.teams.length+' bud'
+   if(host&&s.priceGame&&s.phase==='open')main.querySelector('.offers').outerHTML=standings(s)
    tick();return
  }
  // Keep the board perfectly still while the host previews or cancels.
@@ -182,6 +196,7 @@ socket.on('state',s=>{
 })
 let wasOffline=false,wakeLock,requesting=false,syncing=false
 function offline(){
+ document.querySelector('#youtube')?.remove()
  wasOffline=true
  main.inert=true
  indicator.textContent='Genopretter forbindelsen…'

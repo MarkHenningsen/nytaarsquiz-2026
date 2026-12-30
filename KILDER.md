@@ -6,11 +6,11 @@ Alle fem felter viser de indsendte annoncefotos.
 
 ## Musik
 
-- [100 point](https://www.sonymusic.ca/press_release/harry-styles-returns-with-aperture-new-single-and-music-video-out-now) – Harry Styles
-- [200 point](https://press.atlanticrecords.com/sites/g/files/g2000014001/files/2026-01/Bruno%20Mars%20-%20_I%20Just%20Might_%20Single_Video%20-%201.9.26.pdf) – Bruno Mars
+- [100 point](https://music.apple.com/us/album/den-danske-sommer-feat-birthe-kj%C3%A6r-single/1887212704) – Tobias Rahim og Birthe Kjær, Den danske sommer
+- [200 point](https://press.atlanticrecords.com/sites/g/files/g2000014001/files/2026-01/Bruno%20Mars%20-%20_I%20Just%20Might_%20Single_Video%20-%201.9.26.pdf) – Bruno Mars – I Just Might
 - [300 point](https://www.youtube.com/watch?v=vKCsNbrt5yI) – Før vi går hjem
-- [400 point](https://www.eurovision.com/stories/dara-wins-the-eurovision-song-contest-2026-for-bulgaria/) – Bangaranga
-- [500 point](https://www.grammy.com/albums/debi-tirar-mas-fotos/) – Bad Bunny og Debí Tirar Más Fotos. Godkend også titlen DTMF.
+- [400 point](https://gaffa.dk/nyheder-fra-gaffa/2026/august/spotify-afslorer-det-her-er-sommerens-storste-hits/) – Christopher, [Ringer om natten](https://music.apple.com/us/album/ringer-om-natten-single/6771018264)
+- [500 point](https://www.sonymusic.ca/press_release/harry-styles-returns-with-aperture-new-single-and-music-video-out-now) – Harry Styles – Aperture
 
 ## Pristjek
 
@@ -43,3 +43,5 @@ Alle fem felter viser de indsendte annoncefotos.
 - [300 point](https://www.guinnessworldrecords.com/world-records/509802-largest-display-of-origami-dogs) – Hunde · Haley Bennetts brugte næsten et år på at folde dem.
 - [400 point](https://www.olympics.com/ioc/faq/future-olympic-games/what-is-the-mascot-for-the-paris-games) – Hermeliner · Godkend også lækatte.
 - [500 point](https://www.guinnessworldrecords.com/world-records/87121-loudest-burp-female) – 108 dB · Godkend 103 til 113 dB, begge inklusive.
+
+Foto i Film & tv til 300 point · [Ryan Gosling 2017 by Gage Skidmore](https://commons.wikimedia.org/wiki/File:Ryan_Gosling_2017_by_Gage_Skidmore.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Skaleret og JPEG-komprimeret under samme licens.

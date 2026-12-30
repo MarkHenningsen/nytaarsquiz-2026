@@ -38,7 +38,7 @@ Redigér questions.json før spillet. Behold fem kategorier med fem felter hver 
 
 ### Pristjek
 
-Angiv facit som et helt tal i kroner uden anførselstegn for at aktivere bud i stedet for buzzer. Alle hold sender ét skjult bud hver. Både over- og underbud tæller. Værten lukker buddene manuelt, også efter de vejledende 20 sekunder. Alle hold med mindst afstand til prisen får feltets fulde point. Ingen minuspoint. Ved lighed eller ingen bud vælger værten næste hold.
+Angiv facit som et helt tal i kroner uden anførselstegn for at aktivere bud i stedet for buzzer. Alle hold sender ét bud hver. Værten ser straks beløbet og afstanden til facit. De andre hold og TV’et ser først beløbene ved afsløringen. Både over- og underbud tæller. Værten lukker buddene manuelt, også efter de vejledende 20 sekunder. Alle hold med mindst afstand til prisen får feltets fulde point. Ingen minuspoint. Ved lighed eller ingen bud vælger værten næste hold.
 
 Se [kilder og priser](KILDER.md). Nulstil et gammelt testspil, før I bruger det nye bræt.
 
@@ -53,3 +53,9 @@ Alle med spillets link kan se billederne. Brug kun billeder, som alle på billed
 Åbn samme fane igen. Holdets adgang gemmes i browseren, og værtskoden gemmes i værtsfanen. En genindlæsning ændrer ikke point, svarret eller resterende tid. Når fanen bliver synlig, henter den spilstillingen igen. På HTTPS forsøger spillet at holde skærmen vågen, hvis enheden tillader det. Manuel lås og strømbesparelse kan stadig slukke skærmen.
 
 Brug samme domæne og browser, og undgå privat browsing. Hvis værtsfanen lukkes helt, kan værten logge ind igen med HOST_KEY. Ved servergenstart kræver gendannelse, at data er bevaret på en vedvarende volume. Nulstilling starter et nyt spil.
+
+## YouTube på værtsmobilen
+
+Åbn YouTube-knappen i lobbyen, på brættet eller i forhåndsvisningen af et musikfelt. Gem et link pr. sang, eventuelt med starttid fra YouTubes delingsmenu. Brug videoer du må afspille, hvor indlejring er tilladt. Linkene gemmes kun i værtsbrowseren og kan slettes ved at tømme felterne og gemme.
+
+Når værten accepterer, starter tiden med det samme. Værtsmobilen forsøger at afspille videoen med lyd. Tilslut eventuelt en højttaler. Tryk på afspil i videoen, hvis browseren blokerer autostart. Videoen stopper ved buzz og starter forfra fra det valgte tidspunkt ved forkert svar. TV og hold ser kun tekstspørgsmålet. Uden links fungerer felterne som almindelige spørgsmål. Afprøv videoerne inden spillet, da reklamer og indlæsningsforsinkelser kan tage tid.
