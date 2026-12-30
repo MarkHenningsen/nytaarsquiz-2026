@@ -1,4 +1,4 @@
-# Kilder til Midnat 26
+# Kilder til Heimdalsdysten
 
 Pristjek bruger udbudspriser fra DBA-søgeresultater set i december 2026. De enkelte annoncer kan være oprettet tidligere eller senere være fjernet. Facit er fastholdt her.
 

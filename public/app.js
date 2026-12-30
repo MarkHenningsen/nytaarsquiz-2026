@@ -105,7 +105,7 @@ function draw(s){
  const choose=()=>'<h3>Hvem vælger næste felt?</h3>'+teams.map(t=>button(title(t),'turn',t.id,'alt')).join('')
  let body=player?'<small class="me">'+name(s.me)+' · '+team(s.me).score+' point</small>':''
  if(p==='paused'){
-   body+='<small>Midnat 26</small><h1>Pause</h1><p>Spillet fortsætter, når værten er klar.</p>'
+   body+='<small>Heimdalsdysten</small><h1>Pause</h1><p>Spillet fortsætter, når værten er klar.</p>'
  }else if(p==='lobby'){
    if(tv)body+='<div class="lobby"><div><small>31. december 2026</small><h1>Året <em>der gik</em></h1><p>Scan koden med én mobil pr. hold</p><div class="code">'+s.room.slice(0,3)+' '+s.room.slice(3)+'</div><div class="url">'+location.host+'/join</div></div><div class="qr"><img alt="Scan for at deltage" src="/qr?url='+encodeURIComponent(location.origin)+'&room='+s.room+'"></div></div>'
    if(host)body+='<small>Spilkode '+s.room+'</small><h1>Vælg starthold</h1>'+(teams.length<2?'<p>Vent på mindst to hold</p>':'')+teams.map(t=>'<div class="row">'+button(title(t)+' starter','turn',t.id,'',teams.length<2)+button('Fjern','remove',t.id,'alt')+'</div>').join('')

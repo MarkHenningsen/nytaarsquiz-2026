@@ -25,7 +25,7 @@ function badge(a){
  return '<i aria-label="'+labels[i]+'" style="--ink:'+['#f5b788','#a4dacf','#eed186','#b9ce91','#e5add2','#b1c9f3'][i%6]+'">'+icon(5+i)+'</i>'
 }
 const clock=svg(Array.from({length:60},(_,i)=>'<path transform="rotate('+i*6+' 24 24)" stroke-width="'+(i%5?.7:1.6)+'" d="M24 2v'+(i%5?2:6)+'"/>').join('')+'<path d="M24 11V24L16 16"/><circle cx="24" cy="24" r="2" fill="currentColor"/>','clock')
-document.querySelector('header a').innerHTML=clock+'Midnat <em>26</em>'
+document.querySelector('header a').innerHTML=clock+'<span>Heimdalsdysten</span>'
 // Engraved fan ornaments in opposite corners
 const rays=Array.from({length:36},(_,j)=>'<path d="M0 0L'+(j*10)+' '+(350-j*10)+'"/>').join('')
 const arcs=Array.from({length:8},(_,j)=>'<circle r="'+(120+5*j)+'"/>').join('')

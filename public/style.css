@@ -13,7 +13,7 @@ header,main{width:88%;margin:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:2em}
 header:before{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--brass),transparent)}
 header a{order:-1;display:flex;align-items:center;font:400 1.55em Salon;letter-spacing:-.05em}
-.clock{width:1.13em;margin-right:.36em;color:var(--gold)}
+.clock{flex-shrink:0;width:1.13em;margin-right:.36em;color:var(--gold)}
 em{color:var(--gold);font-family:Salon;font-weight:400}
 header em{margin-left:.16em}
 #status,small,.url,.code,summary{text-transform:uppercase;letter-spacing:.16em;font-size:.73em;color:var(--gold);font-weight:700}
@@ -89,6 +89,9 @@ article.lit:before{position:absolute;content:'';width:65%;height:2px;top:-1px;ba
 .tv[data-phase=lobby] footer{height:18vh;padding-bottom:7vh}
 .mobile header,.mobile main{max-width:510px;width:90%}
 .mobile header{height:80px;gap:8px;font-size:15px}
+header a span{white-space:nowrap}
+.mobile header a{font-size:clamp(17px,5.6vw,23.25px)}
+.mobile #status{min-width:0;text-align:right}
 .mobile main{padding:3vh 0 5vh}
 .mobile .ornament{opacity:.25}
 .mobile .grid{gap:4px;font-size:clamp(11px,3vw,16px);margin:1rem 0 2rem}

@@ -1,4 +1,4 @@
-# Midnat 26
+# Heimdalsdysten
 
 Dansk nytårsquiz for 2–6 hold. Ét spil pr. server. Afsæt cirka et minut pr. felt.
 
