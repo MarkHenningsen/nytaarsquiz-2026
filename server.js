@@ -14,7 +14,9 @@ function thumbnail(base64){
 function fresh(){
  return {room:String(randomInt(100000,1000000)),teams:[],rev:randomUUID(),phase:'lobby',used:[],out:[],turn:null,buzz:null,id:null}
 }
-function serve(key,dir){
+const musicLengths=[139860,173000,169000,162000,103000]
+const duration=id=>musicLengths[id]??20000
+function serve(key,dir,now=Date.now){
  if(!key||key.length<10) throw Error('Vælg HOST_KEY med mindst 10 tegn')
  const file=dir+'/state.json'
  if(dir) fs.mkdirSync(dir,{recursive:true})
@@ -54,7 +56,8 @@ function serve(key,dir){
    }
    if(state.id==null)delete state.winners
    if(state.phase!=='open')delete state.since
-   else state.serverNow=Date.now()
+   else state.serverNow=now()
+   if(state.id!=null)state.durationMs=duration(state.id)
    const card=cards[state.id]
    const me=teams.find(t=>t.token===s.data.token)?.id
    if(Number.isInteger(card?.[1])){
@@ -113,6 +116,7 @@ function serve(key,dir){
      const {action:a,value:v}=msg, p=g.phase, h=s.data.host
      const me=g.teams.find(t=>t.token===s.data.token)?.id
      const price=cards[g.id]?.[1]
+     const at=now()
      if(p==='open'&&Number.isInteger(price)){
        if(a==='bid'&&me&&Number.isSafeInteger(v)&&v>=0&&v<=99999999&&g.bids[me]===undefined){
          g.bids[me]=v
@@ -141,14 +145,16 @@ function serve(key,dir){
      }else if(h&&p==='preview'&&a==='cancel'){
        g.id=null;g.phase='board'
      }else if(h&&p==='preview'&&a==='accept'){
-       g.out=[];g.bids={};g.phase='open';g.since=Date.now()
+       g.out=[];g.bids={};g.phase='open';g.since=at;delete g.musicOffset
      }else if(p==='open'&&a==='buzz'&&me&&!g.out.includes(me)){
+       if(at-g.since>=duration(g.id))return view(s)
+       if(musicLengths[g.id])g.musicOffset=Math.max(0,at-g.since)
        g.buzz=me;g.phase='judge'
      }else if(h&&p==='judge'&&['yes','no'].includes(a)){
        team(g.buzz).score+=(a==='yes'?100:-100)*(1+g.id%5)
        if(a==='yes')reveal(g.buzz)
        else{
-         g.out.push(g.buzz);g.buzz=null;g.phase='open';g.since=Date.now()
+         g.out.push(g.buzz);g.buzz=null;g.phase='open';g.since=at-(g.musicOffset||0);delete g.musicOffset
          if(g.out.length===g.teams.length)reveal(null)
        }
      }else if(h&&p==='open'&&a==='skip')reveal(null)

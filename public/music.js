@@ -65,10 +65,14 @@ const music=(()=>{
      if(panel.isConnected)panel.textContent='Kan ikke åbne lokale lydfiler.'
      return
    }
-   if(!panel.isConnected)return
+   if(!panel.isConnected||remaining()<=0)return
    if(file){
      objectURL=URL.createObjectURL(file)
      const sound=player=new Audio(objectURL)
+     sound.onloadedmetadata=()=>{
+       const elapsed=(performance.now()-openedAt)/1000
+       if(elapsed>.5&&elapsed<sound.duration)sound.currentTime=elapsed
+     }
      const toggle=document.createElement('button')
      toggle.className='alt'
      toggle.textContent='▶ Afspil lyd'

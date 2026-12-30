@@ -2,17 +2,28 @@
 const tvMusic=(()=>{
  const musicKey='tv:midnat26:unlock:v1'
  const key='tv:midnat26:v1'
- // Integrated loudness of the first 20 seconds in point order.
- const levels=[-12.8,-11.1,-23.9,-10.5,-11.8]
- let ctx,source,tracks,sequence=0,ready
+ // Integrated loudness of the full tracks in point order.
+ const levels=[-9.8,-10.1,-16.9,-6.5,-8.0]
+ let ctx,source,tracks,sequence=0,ready,enabled=false,loading=true
  const menu=document.createElement('button')
  const dialog=document.createElement('dialog')
  function label(){
-   menu.textContent=tracks?(ctx?.state==='running'?'Musik · 5/5':'Aktivér musik'):'Lås musik op'
+   menu.textContent=loading?'Klargør musik…':!tracks?'Lås musik op':
+     !enabled||ctx?.state!=='running'?'▶ Aktivér og test lyd':'♫ Lyd klar · 5/5'
  }
- function unlock(){
+ function beep(test=false){
+   if(ctx?.state!=='running')return
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime
+   osc.frequency.value=620
+   gain.gain.setValueAtTime(.14,now)
+   gain.gain.exponentialRampToValueAtTime(.001,now+(test?.65:.25))
+   osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(now+.7)
+ }
+ async function unlock(){
    ctx??=new AudioContext()
-   return ctx.resume()
+   await ctx.resume()
+   enabled=true
+   label()
  }
  function stop(){
    sequence++
@@ -44,12 +55,8 @@ const tvMusic=(()=>{
    for(const [i,track] of parts.entries()){
      status.textContent='Gør lyd klar · '+(i+1)+' af 5'
      const decoded=await ctx.decodeAudioData(await track.arrayBuffer())
-     if(decoded.duration<20)throw Error('For kort lydfil')
-     const clip=ctx.createBuffer(decoded.numberOfChannels,20*decoded.sampleRate,decoded.sampleRate)
-     for(let ch=0;ch<decoded.numberOfChannels;ch++){
-       clip.copyToChannel(decoded.getChannelData(ch).subarray(0,clip.length),ch)
-     }
-     clips.push(clip)
+     if(decoded.duration<100)throw Error('For kort lydfil')
+     clips.push(decoded)
    }
    return clips
  }
@@ -60,12 +67,12 @@ const tvMusic=(()=>{
    ctx??=new AudioContext()
    let done=0
    const result=await Promise.all(levels.map(async (_,i)=>{
-     const response=await fetch('/tracks/'+(i+1)+'00.bin')
+     const response=await fetch('/music26/'+(i+1)+'00.bin',{cache:'no-cache',signal:AbortSignal.timeout(30000)})
      if(!response.ok)throw Error('Mangler klip')
      const data=new Uint8Array(await response.arrayBuffer())
      const clip=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.slice(12))
      const buffer=await ctx.decodeAudioData(clip)
-     if(buffer.duration<19.9)throw Error('For kort lydfil')
+     if(buffer.duration<100)throw Error('For kort lydfil')
      status.textContent='Klargør musik · '+(++done)+' af 5'
      return buffer
    }))
@@ -96,17 +103,25 @@ const tvMusic=(()=>{
      finally{form.querySelector('button').disabled=input.disabled=remove.disabled=false}
    }
    menu.onclick=async()=>{
-     const activateOnly=tracks&&ctx?.state!=='running'
+     const activateOnly=!enabled||ctx?.state!=='running'
      await unlock()
+     beep(true)
      await ready
      label()
-     if(activateOnly||menu.hidden)return
+     if((activateOnly&&tracks)||menu.hidden)return
      form.hidden=!!tracks
      remove.hidden=!tracks
-     status.textContent=tracks?'Alle fem sange er klar.':''
+     if(tracks)status.textContent='Alle fem sange er klar. Du bør høre en kort testtone.'
      dialog.showModal()
    }
    dialog.querySelector('#donePack').onclick=()=>dialog.close()
+   dialog.onclose=resumeMusic
+   function resumeMusic(){
+     if(tracks&&state?.phase==='open'&&state.id<5&&remaining()>0){
+       document.querySelector('#tvPlayback')?.replaceChildren()
+       update(state)
+     }
+   }
    input.onchange=async()=>{
      const file=input.files[0]
      if(!file)return
@@ -126,27 +141,35 @@ const tvMusic=(()=>{
    }
    const supplied=new URLSearchParams(location.hash.slice(1)).get('musik')
    if(supplied!==null)history.replaceState(null,'',location.pathname+location.search)
+   window.addEventListener('hashchange',()=>{
+     if(new URLSearchParams(location.hash.slice(1)).has('musik'))location.reload()
+   })
    ready=(async()=>{
      menu.textContent='Klargør musik…'
-     const code=supplied||localStorage.getItem(musicKey)
+     let code=supplied
+     if(!code)try{code=localStorage.getItem(musicKey)}catch{}
      if(code){
        try{await automatic(code,status);return}
        catch{status.textContent=message}
      }
      const file=await music.stored('get',key)
      if(file)tracks=await prepare(file,status)
-   })().catch(()=>{status.textContent=message}).finally(label)
+   })().catch(()=>{status.textContent=message}).finally(()=>{loading=false;label()})
  }
  async function update(s){
    stop()
    const token=sequence
    menu.hidden=!['lobby','board'].includes(s.phase)
-   if(menu.hidden&&dialog.open)dialog.close()
+   if(menu.hidden&&dialog.open&&s.phase!=='open')dialog.close()
    const panel=document.querySelector('#tvPlayback')
-   if(!panel||s.phase!=='open'||s.id>=5)return
+   if(!panel||s.phase!=='open'||s.id>=5||!remaining())return
    await ready
    if(token!==sequence)return
-   if(!tracks){panel.textContent='Musikken er ikke låst op på denne enhed.';return}
+   if(!tracks){
+     panel.innerHTML='<button class="alt">Lås musik op på TV’et</button>'
+     panel.firstChild.onclick=()=>{menu.hidden=false;menu.click()}
+     return
+   }
    const retry=()=>{
      if(token!==sequence||!panel.isConnected)return
      panel.innerHTML='<button class="alt">▶ Start lyd</button>'
@@ -158,10 +181,10 @@ const tvMusic=(()=>{
      if(token!==sequence||!panel.isConnected)return
      const elapsed=Math.max(0,(performance.now()-openedAt)/1000)
      const offset=elapsed<.5?0:elapsed
-     if(offset>=20||offset>=buffer.duration)return
+     if(offset>=s.durationMs/1000||offset>=buffer.duration)return
      const gain=ctx.createGain(),now=ctx.currentTime
-     const duration=Math.min(20-elapsed,buffer.duration-offset)
-     const volume=Math.pow(10,(-20-levels[s.id])/20)
+     const duration=Math.min(s.durationMs/1000-elapsed,buffer.duration-offset)
+     const volume=Math.pow(10,(-17-levels[s.id])/20)
      gain.gain.setValueAtTime(volume,now)
      gain.gain.setValueAtTime(volume,now+Math.max(0,duration-.3))
      gain.gain.linearRampToValueAtTime(0,now+duration)
@@ -172,5 +195,5 @@ const tvMusic=(()=>{
      node.start(now,offset,duration)
    }catch{retry()}
  }
- return {init,update,stop,enable:()=>unlock().then(label)}
+ return {init,update,stop,beep}
 })()

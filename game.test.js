@@ -1,7 +1,8 @@
 const test=require('node:test'), assert=require('node:assert/strict')
 const {once}=require('node:events'),{io}=require('socket.io-client')
 test('Seks hold spiller alle felter',{timeout:15000},async t=>{
- const server=require('./server')('test-key-123')
+ let clock
+ const server=require('./server')('test-key-123',null,()=>clock??Date.now())
  server.listen(0,'127.0.0.1')
  await once(server,'listening')
  const url='http://127.0.0.1:'+server.address().port
@@ -60,13 +61,20 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  assert.ok(tv.g.since>=start&&tv.g.question)
  await deny(h,'accept')
  assert.ok(h.g.answer);assert.equal(tv.g.answer,undefined)
+ assert.equal(h.g.durationMs,139860)
+ clock=h.g.since+139860
+ await deny(a,'buzz')
+ assert.equal(h.g.phase,'open')
+ clock-=1
  const race=wait()
  for(const s of players)s.emit('act',{action:'buzz',rev:s.g.rev})
  await race
  await new Promise(r=>setTimeout(r,80))
  assert.ok(players.every(s=>s.g.buzz===h.g.buzz&&s.g.phase==='judge'))
  const first=players.find(s=>s.g.me===h.g.buzz)
+ clock+=6000
  await act(h,'no')
+ assert.equal(a.g.serverNow-a.g.since,139859)
  assert.equal(h.g.teams.find(t=>t.id===first.g.me).score,-100)
  const rejected=once(first,'state')
  first.emit('act',{action:'buzz',rev:first.g.rev});await rejected
@@ -74,8 +82,16 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  for(const s of players.filter(s=>s!==first)){await act(s,'buzz');await act(h,'no')}
  assert.equal(tv.g.phase,'reveal');assert.ok(tv.g.answer)
  await act(h,'turn',a.g.me)
+ clock=Date.now()
  for(let i=1;i<25;i++){
    await act(h,'pick',i);await act(h,'accept')
+   if(i===10){
+     assert.equal(a.g.durationMs,20000)
+     clock=a.g.since+20000
+     await deny(a,'buzz')
+     assert.equal(a.g.phase,'open')
+     assert.equal(a.g.buzz,null)
+   }
    if(i>=5&&i<=9){
      assert.equal(tv.g.priceGame,true)
      assert.ok(tv.g.photoAlt)
@@ -114,6 +130,7 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
      await act(h,'settle')
      assert.equal(tv.g.bids[b.g.me],price+1)
    }else{
+     if(i===10)clock-=1 // boundary immediately before the cutoff
      await act(b,'buzz');await act(h,'yes')
    }
    assert.equal(h.g.turn,b.g.me)

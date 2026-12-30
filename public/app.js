@@ -3,9 +3,10 @@ const route=location.pathname.replace(/\/$/,'')
 const host=route==='/host', tv=route==='/display', player=route==='/join'
 document.body.className=tv?'tv':'mobile'
 const socket=io({auth:{key:host?sessionStorage.hostKey:null,token:player?localStorage.token:null}})
-let state,audio,clip,openedAt
+let state,clip,openedAt
 if(tv)tvMusic.init()
 function send(action,value){
+ if(action==='buzz'&&remaining()<=0){tick();return}
  if(socket.connected)socket.emit('act',{action,value,rev:state.rev})
 }
 function button(label,act,value='',style='',off=false){
@@ -16,10 +17,6 @@ main.onclick=e=>{
  if(!b)return
  const {act,value}=b.dataset
  if(act==='music'){music.setup(state);return}
- if(act==='sound'){
-   tvMusic.enable()
-   audio=new AudioContext();audio.resume();b.remove();return
- }
  if(act==='settle'&&state.bidCount<state.teams.length&&!confirm('Ikke alle har budt. Luk alligevel?'))return
  if(act==='remove'&&!confirm('Fjern holdet fra lobbyen?'))return
  if(act==='reset'&&!confirm('Slet alle hold og point og start forfra?'))return
@@ -93,10 +90,7 @@ function draw(s){
    main.innerHTML='<small>Nytårsquizzen 2026</small><h1>Året der gik</h1><a class="btn" href="/join">Spil med →</a><a class="btn alt" href="/display">Vis på TV</a><a class="btn alt" href="/host">Quizmaster</a>';return
  }
  if(host&&!s.host||player&&!s.me)return form(s)
- if(tv&&audio&&s.phase==='judge'&&old?.phase==='open'){
-   const osc=audio.createOscillator(),gain=audio.createGain()
-   osc.frequency.value=620;gain.gain.value=.12;osc.connect(gain).connect(audio.destination);osc.start();osc.stop(audio.currentTime+.17)
- }
+ if(tv&&s.phase==='judge'&&old?.phase==='open')tvMusic.beep()
  const teams=s.teams,p=s.phase,team=id=>teams.find(t=>t.id===id)
  const title=t=>portrait(t)+' '+t.name
  const name=id=>team(id)?title(team(id)):''
@@ -105,7 +99,7 @@ function draw(s){
  const choose=()=>'<h3>Hvem vælger næste felt?</h3>'+teams.map(t=>button(title(t),'turn',t.id,'alt')).join('')
  let body=player?'<small class="me">'+name(s.me)+' · '+team(s.me).score+' point</small>':''
  if(p==='lobby'){
-   if(tv)body+='<div class="lobby"><div><small>31. december 2026</small><h1>Året <em>der gik</em></h1><p>Scan koden med én mobil pr. hold</p><div class="code">'+s.room.slice(0,3)+' '+s.room.slice(3)+'</div><div class="url">'+location.host+'/join</div></div><div class="qr"><img alt="Scan for at deltage" src="/qr?url='+encodeURIComponent(location.origin)+'&room='+s.room+'"></div></div>'+(audio?'':button('Slå buzzerlyd til','sound','','alt sound'))
+   if(tv)body+='<div class="lobby"><div><small>31. december 2026</small><h1>Året <em>der gik</em></h1><p>Scan koden med én mobil pr. hold</p><div class="code">'+s.room.slice(0,3)+' '+s.room.slice(3)+'</div><div class="url">'+location.host+'/join</div></div><div class="qr"><img alt="Scan for at deltage" src="/qr?url='+encodeURIComponent(location.origin)+'&room='+s.room+'"></div></div>'
    if(host)body+='<small>Spilkode '+s.room+'</small><h1>Vælg starthold</h1>'+(teams.length<2?'<p>Vent på mindst to hold</p>':'')+teams.map(t=>'<div class="row">'+button(title(t)+' starter','turn',t.id,'',teams.length<2)+button('Fjern','remove',t.id,'alt')+'</div>').join('')
    if(player)body+='<h1>I er med!</h1>Vent på quizmasteren'
    body+='<p>'+teams.length+' af 6 hold tilmeldt</p>'
@@ -139,14 +133,14 @@ function draw(s){
    if(s.priceGame)body+=pricePanel(s,points)
    if(host&&p==='preview'){
      body+='<div class="preview-actions"><p>Kun du kan se spørgsmålet. TV’et viser stadig brættet.</p>'+
-      button('Acceptér · Start 20 sek.','accept')+button('Vælg et andet felt','cancel','','alt')+'</div>'
+      button(s.id<5?'Acceptér · Start sangen':'Acceptér · Start 20 sek.','accept')+button('Vælg et andet felt','cancel','','alt')+'</div>'
    }
    if(p==='open'&&!s.priceGame){
      if(player){
        const locked=s.out.includes(s.me)
-       body+=button(locked?'Låst':'BUZZ','buzz','','buzz',locked)+(locked?'I kan buzze igen ved næste spørgsmål':'Tryk for at svare')
+       body+='<div class="live"><b id="timer"></b></div><div class="track"><div></div></div>'+button(locked?'Låst':'BUZZ','buzz','','buzz',locked)+'<span id="buzzHelp">'+(locked?'I kan buzze igen ved næste spørgsmål':'Tryk for at svare')+'</span>'
      }else{
-       body+='<h2 class="live">'+(s.out.length?name(s.out.at(-1))+' −'+points+' · ':'')+'Buzz nu <b id="timer"></b></h2><div class="track"><div></div></div>'
+       body+='<h2 class="live">'+(s.out.length?name(s.out.at(-1))+' −'+points+' · ':'')+'<span id="buzzStatus">Buzz nu</span> <b id="timer"></b></h2><div class="track"><div></div></div>'
        if(host)body+=button('Luk spørgsmålet og vis facit','skip','','alt')
      }
    }
@@ -168,13 +162,29 @@ main.addEventListener('submit',e=>{
  e.preventDefault()
  send('bid',Number(e.target.elements.price.value))
 })
+function remaining(){
+ return state?.phase==='open'?Math.max(0,state.durationMs-(performance.now()-openedAt)):0
+}
 function tick(){
  const timer=document.querySelector('#timer')
  if(timer){
-   const seconds=Math.min(20,Math.max(0,20-(performance.now()-openedAt)/1000))
+   const seconds=remaining()/1000
+   const whole=Math.ceil(seconds)
    timer.closest('.stage').classList.toggle('urgent',seconds<=5&&seconds>0)
-   timer.textContent=Math.ceil(seconds)+' s'
-   main.querySelector('.track div').style.transform='scaleX('+seconds/20+')'
+   timer.textContent=state.durationMs>20000?Math.floor(whole/60)+':'+String(whole%60).padStart(2,'0'):whole+' s'
+   main.querySelector('.track div').style.transform='scaleX('+remaining()/state.durationMs+')'
+   if(!seconds&&!state.priceGame&&!timer.dataset.closed){
+     timer.dataset.closed='1'
+     timer.textContent='Tiden er gået'
+     const status=main.querySelector('#buzzStatus')
+     if(status)status.textContent=''
+     const buzz=main.querySelector('.buzz')
+     if(buzz){buzz.disabled=true;buzz.textContent='Låst';main.querySelector('#buzzHelp').textContent=''}
+     music.stop()
+     if(tv)tvMusic.stop()
+     document.querySelector('#youtube')?.remove()
+     document.querySelector('#clip')?.pause()
+   }
  }
 }
 setInterval(tick,100)
@@ -201,7 +211,7 @@ socket.on('state',s=>{
  const before=motion.capture()
  draw(s);tick();fit()
  if(tv)tvMusic.update(s)
- if(host&&s.host&&s.phase==='open'&&s.songs[s.id])music.start(s)
+ if(host&&s.host&&s.phase==='open'&&remaining()>0&&s.songs[s.id])music.start(s)
  motion.play(previous,s,before)
 })
 let wasOffline=false,wakeLock,requesting=false,syncing=false

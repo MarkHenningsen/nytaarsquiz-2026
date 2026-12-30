@@ -28,7 +28,7 @@ Brug http://localhost:3000 i browseren. På samme private wi-fi kan du åbne PC'
 - PC på TV åbner `/display` i fuld skærm. Klik på lydknappen i lobbyen.
 - Værten åbner `/host` på mobilen og bruger HOST_KEY. Vælg starthold, når alle er klar.
 - En mobil pr. hold scanner QR eller åbner `/join`. Vælg navn og figur. Ved afbrydelse bruges samme browser. Test med separate browserprofiler.
-- Holdet med turen siger sit valg højt. Kun værten kan trykke på felterne og se spørgsmålet med facit på forhånd. Vælg et andet felt uden at bruge spørgsmålet, eller tryk på **Acceptér** for at vise spørgsmålet, starte de 20 sekunder og åbne buzzere for alle hold. Serverens første gyldige modtagelse vinder. Netværksforsinkelse kan påvirke rækkefølgen. Efter 20 sekunder kan værten give ekstra tid eller lukke manuelt.
+- Holdet med turen siger sit valg højt. Kun værten kan trykke på felterne og se spørgsmålet med facit på forhånd. Vælg et andet felt uden at bruge spørgsmålet, eller tryk på **Acceptér** for at vise spørgsmålet, starte uret og åbne buzzere for alle hold. Serverens første gyldige modtagelse vinder. Netværksforsinkelse kan påvirke rækkefølgen. Efter 20 sekunder låser buzzeren på både server og mobil. Musik varer hele sangen. Værten viser facit manuelt.
 - Rigtigt giver feltets værdi og næste valg. Forkert koster værdien og låser holdet til næste spørgsmål. Hvis ingen rammer, vælger værten næste hold. Lige slutscore giver delt sejr.
 - Nulstil under Spilindstillinger før et nyt spil. Det sletter stillingen og alle hold.
 
@@ -66,6 +66,6 @@ YouTube er slået fra som standard. Hvis du aktivt vælger at vise video på væ
 
 Åbn /display over HTTPS, tryk på **Lås musik op** og indtast den private musikkode. Det er en anden kode end HOST_KEY. Ved et privat link med koden i #musik fjernes fragmentet fra adresselinjen ved indlæsning. Del kun det almindelige link med gæsterne. Koden gemmes lokalt i TV-browseren. Vælg **Glem musik på denne enhed** i musikmenuen efter festen på en delt computer.
 
-Hver gang siden åbnes, hentes de fem krypterede lydklip automatisk og dekodes lokalt. Tryk om nødvendigt på **Aktivér musik** eller **Slå buzzerlyd til** for at give browseren lov til at afspille lyd. Vent på **Musik · 5/5**. Den gamle ZIP kan stadig bruges som reserve. Lad lydfiler og YouTube på værtsmobilen være slået fra, når TV’et spiller musikken.
+Hver gang siden åbnes, hentes de fem krypterede lydklip automatisk og dekodes lokalt. Tryk på **Aktivér og test lyd**. Kontrollér, at testtonen kan høres og at der står **Lyd klar · 5/5**. Den gamle ZIP kan stadig bruges som reserve. Lad lydfiler og YouTube på værtsmobilen være slået fra, når TV’et spiller musikken.
 
-Spillet bruger de første 20 sekunder med tilpasset lydstyrke og kort udtoning. Buzz stopper musikken. Efter et forkert svar starter klippet forfra. Holdene gætter kunstneren. I duetten godkendes ét af de to navne.
+Musikfelternes ur følger hele den indsendte sang. Buzz sætter sangen på pause. Efter et forkert svar fortsætter sangen fra samme sted. Holdene gætter kunstneren. I duetten godkendes ét af de to navne.
