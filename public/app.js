@@ -134,7 +134,7 @@ function draw(s){
    else if(s.media==='film-300.jpg'&&p!=='reveal')body+='<figure class="question-portrait"><img src="/film-300.jpg" alt="Skuespilleren i rollen som Ryland Grace"><figcaption>Foto © Gage Skidmore · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></figcaption></figure>'
    else if(s.bonus&&s.media?.endsWith('.jpg')&&p!=='reveal')body+='<figure class="question-portrait"><img src="/'+encodeURIComponent(s.media)+'" alt="'+(s.photoAlt||'Billedspørgsmål')+'"><figcaption>'+(s.credit||'')+'</figcaption></figure>'
    else if(!s.priceGame&&s.media?.endsWith('.jpg')&&(tv||p==='preview'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
-   const songOpen=p==='open'&&!s.bonus&&category==='Musik'
+   const songOpen=p==='open'&&s.track!=null
    if(songOpen&&(tv||host)){
      body+='<div class="record" aria-hidden="true"></div>'
      if(host)body+='<div id="songSound"></div>'
@@ -148,7 +148,7 @@ function draw(s){
    if(s.priceGame)body+=pricePanel(s,points)
    if(host&&p==='preview'){
      body+='<div class="preview-actions"><p>Kun du kan se spørgsmålet. '+(s.bonus?'TV’et venter på dig.':'TV’et viser stadig brættet.')+'</p>'+
-      button(s.id<5?'Acceptér · Start sangen':'Acceptér · Start '+s.durationMs/1000+' sek.','accept')+(s.bonus?button('Afslut lynquiz','bonusfinish','','alt'):button('Vælg et andet felt','cancel','','alt'))+'</div>'
+      button(s.track!=null?'Acceptér · Start sangen':'Acceptér · Start '+s.durationMs/1000+' sek.','accept')+(s.bonus?button('Afslut lynquiz','bonusfinish','','alt'):button('Vælg et andet felt','cancel','','alt'))+'</div>'
    }
    if(p==='open'&&!s.priceGame){
      if(player){
@@ -169,7 +169,7 @@ function draw(s){
      if(host)body+=s.bonus?button(s.bonus.completed===s.bonus.total?'Kår lynquizvinderen':'Næste spørgsmål →','next')+(s.bonus.completed<s.bonus.total?button('Afslut lynquiz','bonusfinish','','alt'):''):s.used.length===25?button('Kår vinderen','next'):s.turn?button('Til brættet →','next'):choose()
    }
  }
- if(host&&['lobby','board','preview'].includes(p)&&(p!=='preview'||s.songs[s.id]))body+=button('Musik · Vælg lydfiler','music','','alt')
+ if(host&&['lobby','board','preview'].includes(p)&&(p!=='preview'||s.songs[s.track]))body+=button('Musik · Vælg lydfiler','music','','alt')
  main.innerHTML=(host?show.tools(s):'')+'<div class="stage">'+body+'</div>'+(!player||p==='end'||p==='lobby'?scores:'')+(host?'<details><summary>Spilindstillinger</summary>'+button('Nulstil spil','reset','','no')+'</details>':'')
  show.after(s)
 }
@@ -230,7 +230,7 @@ socket.on('state',s=>{
  const before=motion.capture()
  draw(s);tick();fit()
  if(tv)tvMusic.update(s)
- if(host&&s.host&&s.phase==='open'&&remaining()>0&&s.songs[s.id])music.start(s)
+ if(host&&s.host&&s.phase==='open'&&remaining()>0&&s.songs[s.track])music.start(s)
  motion.play(previous,s,before)
 })
 let wasOffline=false,wakeLock,requesting=false,syncing=false

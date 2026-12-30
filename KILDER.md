@@ -58,13 +58,10 @@ De otte DBA-priser er udbudspriser aflæst 30. december 2026. Fotos er fra de ko
 - [30 vintage bord- og figurlightere](https://www.dba.dk/recommerce/forsale/item/25998121) – 1.800 kr.
 - [En af Irmas kunstposer](https://www.dba.dk/recommerce/forsale/item/17971406) – 125 kr.
 - [Elgkranie med skævt gevir](https://www.dba.dk/recommerce/forsale/item/27032934) – 575 kr.
-- [Taylor Swift – I Knew It, I Knew You](https://thewaltdisneycompany.com/news/taylor-swift-toy-story-5/)
-- [Spotify Wrapped Danmark 2026](https://gaffa.dk/nyheder-fra-gaffa/2026/december/her-er-arets-mest-streamede-musikere/) og [årets sang Guldimund og Saveus](https://www.recordere.dk/2026/12/gilli-er-danmarks-mest-streamede-artist-for-ottende-aar-i-traek-guldimund-og-saveus-har-aarets-stoerste-sang/)
-- [Grammy 2026 – Bad Bunny og Olivia Dean](https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/)
 - [James Van Der Beek](https://apnews.com/article/8668938cf9ee4a4608a0750c0ee3abd3)
 - [Michael B. Jordan – Oscar 2026](https://www.oscars.org/oscars/ceremonies/2026)
 - [Pixars Hoppers](https://movies.disney.com/hoppers)
-- [Vinter-OL 2026](https://support.olympics.com/hc/en-gb/articles/43002165477267-Where-and-when-will-the-2026-Olympic-Winter-Games-take-place/) og [skimo](https://support.olympics.com/hc/en-gb/articles/43002641636755-What-new-sports-will-be-at-the-Olympic-Winter-Games-Milano-Cortina-2026)
+- [Vinter-OL 2026](https://support.olympics.com/hc/en-gb/articles/43002165477267-Where-and-when-will-the-2026-Olympic-Winter-Games-take-place/) og [Nazgul på målfotoet](https://www.kpbs.org/news/2026/02/18/surprise-4-legged-olympic-competitor-wows-cross-country-fans)
 - [Chokoladetog og pull-ups](https://www.guinnessworldrecords.com/news/2026/12/best-world-records-of-2026-from-huge-chocolate-sculpture-to-woman-with-the-longest-hair)
 
 Billedlicenser (skalerede/JPEG-komprimerede kopier bevarer originalens licens):

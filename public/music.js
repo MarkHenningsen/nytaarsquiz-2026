@@ -59,7 +59,7 @@ const music=(()=>{
  async function start(s){
    const panel=document.querySelector('#songSound')
    if(!panel)return
-   const name=s.songs[s.id]
+   const name=s.songs[s.track]
    let file
    try{file=await stored('get',name)}catch{
      if(panel.isConnected)panel.textContent='Kan ikke åbne lokale lydfiler.'
@@ -70,7 +70,7 @@ const music=(()=>{
      objectURL=URL.createObjectURL(file)
      const sound=player=new Audio(objectURL)
      sound.onloadedmetadata=()=>{
-       const elapsed=(performance.now()-openedAt)/1000
+       const elapsed=(s.startMs+performance.now()-openedAt)/1000
        if(elapsed>.5&&elapsed<sound.duration)sound.currentTime=elapsed
      }
      const toggle=document.createElement('button')
@@ -83,7 +83,7 @@ const music=(()=>{
      toggle.onclick=()=>sound.paused?play():sound.pause()
      panel.append(toggle)
      play()
-   }else if(localStorage.getItem(videoKey)==='yes')panel.innerHTML=embed(s)
+   }else if(!s.bonus&&localStorage.getItem(videoKey)==='yes')panel.innerHTML=embed(s)
  }
  function setup(s){
    const dialog=document.createElement('dialog')
@@ -141,7 +141,7 @@ const music=(()=>{
    document.body.append(dialog);dialog.showModal()
  }
  function embed(s){
-   const video=parse(read()[s.songs[s.id]])
+   const video=parse(read()[s.songs[s.track]])
    if(!video)return ''
    return '<iframe id="youtube" title="YouTube på værtsmobilen" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/'+video.id+'?autoplay=1&amp;playsinline=1&amp;start='+video.start+'"></iframe><p class="playNote">Tryk på ▶ i videoen, hvis den ikke starter.</p>'
  }

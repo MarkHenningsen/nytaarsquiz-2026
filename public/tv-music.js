@@ -133,7 +133,7 @@ const tvMusic=(()=>{
    dialog.querySelector('#donePack').onclick=()=>dialog.close()
    dialog.onclose=resumeMusic
    function resumeMusic(){
-     if(tracks&&state?.phase==='open'&&state.id<5&&remaining()>0){
+     if(tracks&&state?.phase==='open'&&state.track!=null&&remaining()>0){
        document.querySelector('#tvPlayback')?.replaceChildren()
        update(state)
      }
@@ -178,7 +178,7 @@ const tvMusic=(()=>{
    menu.hidden=!['lobby','board'].includes(s.phase)
    if(menu.hidden&&dialog.open&&s.phase!=='open')dialog.close()
    const panel=document.querySelector('#tvPlayback')
-   if(!panel||s.phase!=='open'||s.id>=5||!remaining())return
+   if(!panel||s.phase!=='open'||s.track==null||!remaining())return
    await ready
    if(token!==sequence)return
    if(!tracks){
@@ -193,14 +193,14 @@ const tvMusic=(()=>{
    }
    if(ctx?.state!=='running')return retry()
    try{
-     const buffer=tracks[s.id]
+     const buffer=tracks[s.track]
      if(token!==sequence||!panel.isConnected)return
      const elapsed=Math.max(0,(performance.now()-openedAt)/1000)
-     const offset=elapsed<.5?0:elapsed
-     if(offset>=s.durationMs/1000||offset>=buffer.duration)return
+     const offset=s.startMs/1000+(elapsed<.5?0:elapsed)
+     if(elapsed>=s.durationMs/1000||offset>=buffer.duration)return
      const gain=ctx.createGain(),now=ctx.currentTime
      const duration=Math.min(s.durationMs/1000-elapsed,buffer.duration-offset)
-     const volume=Math.pow(10,(-17-levels[s.id])/20)
+     const volume=Math.pow(10,(-17-levels[s.track])/20)
      gain.gain.setValueAtTime(volume,now)
      gain.gain.setValueAtTime(volume,now+Math.max(0,duration-.3))
      gain.gain.linearRampToValueAtTime(0,now+duration)

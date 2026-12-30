@@ -19,7 +19,9 @@ function fresh(){
  return {room:String(randomInt(100000,1000000)),teams:[],rev:randomUUID(),phase:'lobby',used:[],out:[],turn:null,buzz:null,id:null}
 }
 const musicLengths=[139860,173000,169000,162000,103000]
-const duration=id=>musicLengths[id]??(id>=bonusStart?15000:20000)
+const trackFor=id=>id<5?id:bonusBank[id-bonusStart]?.track
+const startFor=id=>bonusBank[id-bonusStart]?.startMs??0
+const duration=id=>trackFor(id)!=null?musicLengths[trackFor(id)]-startFor(id):(id>=bonusStart?15000:20000)
 function serve(key,dir,now=Date.now){
  if(!key||key.length<10) throw Error('Vælg HOST_KEY med mindst 10 tegn')
  const file=dir+'/state.json'
@@ -96,6 +98,10 @@ function serve(key,dir,now=Date.now){
    else state.serverNow=now()
    if(state.id!=null){
      state.durationMs=duration(state.id)
+     if(trackFor(state.id)!=null){
+       state.track=trackFor(state.id)
+       state.startMs=startFor(state.id)
+     }
      state.points=pointsFor(state.id)
      state.category=state.id>=bonusStart?bonusBank[state.id-bonusStart].category:categories[Math.floor(state.id/5)]
      if(state.id>=bonusStart)state.credit=bonusBank[state.id-bonusStart].credit
@@ -228,7 +234,7 @@ function serve(key,dir,now=Date.now){
        if(at-g.since>=duration(g.id))return view(s)
        const row=stat(me)
        row.fastest=Math.min(row.fastest??Infinity,Math.max(0,at-g.since-(g.musicOffset||0)))
-       if(musicLengths[g.id])g.musicOffset=Math.max(0,at-g.since)
+       if(trackFor(g.id)!=null)g.musicOffset=Math.max(0,at-g.since)
        g.buzz=me;g.phase='judge'
      }else if(h&&p==='judge'&&['yes','no'].includes(a)){
        addScore(g.buzz,(a==='yes'?1:-1)*pointsFor(g.id))

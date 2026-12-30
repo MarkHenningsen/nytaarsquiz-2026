@@ -1,8 +1,10 @@
 [
   {
     "category": "Musik",
-    "question": "Hvem udgav sangen 'I Knew It, I Knew You' til Toy Story 5 i 2026?",
-    "answer": "Taylor Swift"
+    "question": "Gæt sangtitlen",
+    "answer": "I Just Might",
+    "track": 1,
+    "startMs": 65000
   },
   {
     "category": "Pristjek",
@@ -33,8 +35,10 @@
   },
   {
     "category": "Musik",
-    "question": "Hvem blev for ottende år i træk den mest streamede kunstner i Danmark ifølge Spotify Wrapped 2026?",
-    "answer": "Gilli"
+    "question": "Gæt sangtitlen",
+    "answer": "Ringer om natten",
+    "track": 3,
+    "startMs": 69000
   },
   {
     "category": "Pristjek",
@@ -65,8 +69,10 @@
   },
   {
     "category": "Musik",
-    "question": "Hvilken puertoricansk kunstner blev den første til at vinde årets album ved Grammy med et spansksproget album i 2026?",
-    "answer": "Bad Bunny"
+    "question": "Gæt sangtitlen",
+    "answer": "Aperture",
+    "track": 4,
+    "startMs": 30000
   },
   {
     "category": "Pristjek",
@@ -81,9 +87,9 @@
     "answer": "En bæver"
   },
   {
-    "category": "Året der gik",
-    "question": "I 2026 kom en ny disciplin på vinter-OL: Deltagerne bevæger sig op og ned ad bjerget på ski og til fods. Hvad hedder sporten?",
-    "answer": "Ski mountaineering · skimountaineering, skimo eller skibjergbestigning"
+    "category": "Helt skævt",
+    "question": "Under vinter-OL 2026 fik en ubuden deltager sit eget målfoto i langrend. Var det en ræv, en hund eller et rådyr?",
+    "answer": "En hund · Ulvehunden Nazgul"
   },
   {
     "category": "Pristjek",
@@ -94,8 +100,10 @@
   },
   {
     "category": "Musik",
-    "question": "Hvilken dansk sang af Guldimund og Saveus blev årets mest streamede sang i Danmark ifølge Spotify Wrapped 2026?",
-    "answer": "Vil du noget?"
+    "question": "Gæt sangtitlen",
+    "answer": "Den danske sommer",
+    "track": 0,
+    "startMs": 59000
   },
   {
     "category": "Pristjek",
@@ -106,11 +114,10 @@
   },
   {
     "category": "Musik",
-    "question": "Hvem er den britiske sanger på billedet, der vandt Grammy-prisen for bedste nye kunstner i 2026?",
-    "answer": "Olivia Dean",
-    "media": "bonus-portrait-3.jpg",
-    "alt": "Portræt af sanger på scenen",
-    "credit": "Foto: Raph_PH · CC BY 4.0 (JPEG-komprimeret)"
+    "question": "Gæt sangtitlen",
+    "answer": "Før vi går hjem",
+    "track": 2,
+    "startMs": 63000
   },
   {
     "category": "Pristjek",
