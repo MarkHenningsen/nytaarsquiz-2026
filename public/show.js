@@ -69,7 +69,7 @@ const show=(()=>{
    const awards=award('correct','Flest rigtige svar',n=>n+' rigtige')+
      award('fastest','Hurtigste buzz',n=>(n/1000).toLocaleString('da-DK',{minimumFractionDigits:2,maximumFractionDigits:3})+' sek.')+
      award('gap','Bedste prisgæt',n=>n===0?'Pletskud':kroner(n)+' fra')
-   return '<div class="finale" style="--finish:'+((places.length-1)*1.6+.9)+'s"><h1>Godt <em>nytår!</em></h1><div class="podium">'+podium+'</div><div class="awards">'+awards+'</div></div>'
+   return '<div class="finale" style="--finish:'+((places.length-1)*1.6+.9)+'s"><h1>'+ (s.bonus?'Lynquizzens <em>vindere</em>':'Godt <em>nytår!</em>')+'</h1><div class="podium">'+podium+'</div><div class="awards">'+awards+'</div>'+(s.bonus?'<p class="main-winner">Hovedspillets vinder · '+s.bonus.mainWinners.join(' · ')+'</p>':'')+'</div>'
  }
  return {tools,adjust,presence,remember,after,finale}
 })()

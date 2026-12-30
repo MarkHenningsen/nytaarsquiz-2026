@@ -53,6 +53,7 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
    await response
    assert.equal(s.g.rev,rev)
  }
+ await deny(h,'bonusstart')
  await deny(a,'pick',0)
  await deny(tv,'pick',0)
  await act(h,'pick',0)
@@ -153,6 +154,68 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
    await act(h,'next')
  }
  assert.equal(tv.g.phase,'end');assert.equal(tv.g.teams[1].score,7300)
+ const originalScores=tv.g.teams.map(t=>t.score)
+ await deny(a,'bonusstart')
+ await act(h,'bonusstart')
+ assert.equal(h.g.phase,'preview');assert.equal(tv.g.phase,'bonus-ready')
+ assert.equal(tv.g.question,undefined);assert.equal(tv.g.answer,undefined)
+ assert.equal(h.g.id,25);assert.equal(h.g.durationMs,15000)
+ assert.ok(tv.g.teams.every(t=>t.score===0))
+ assert.deepEqual(tv.g.bonus.mainWinners,['Hold1'])
+ await deny(a,'accept');await deny(h,'pick',25);await deny(h,'cancel')
+ await act(h,'undo');assert.deepEqual(tv.g.teams.map(t=>t.score),originalScores)
+ assert.equal(tv.g.bonus,undefined);assert.equal(tv.g.phase,'end')
+ await act(h,'bonusstart');await act(h,'accept')
+ clock=h.g.since+15000
+ await deny(a,'buzz')
+ clock--
+ await act(a,'buzz');await act(h,'no')
+ assert.equal(a.g.teams[0].score,-100)
+ await deny(a,'buzz')
+ await act(b,'buzz');await act(h,'yes')
+ assert.equal(tv.g.bonus.completed,1);assert.equal(tv.g.used.length,25)
+ assert.equal(b.g.teams[1].score,100)
+ await act(h,'next');assert.equal(tv.g.phase,'bonus-ready')
+ assert.equal(h.g.id,26);assert.equal(tv.g.media,undefined)
+ await act(h,'accept')
+ assert.equal(tv.g.priceGame,true)
+ assert.match(tv.g.media,/^bonus-lot-/)
+ await act(a,'bid',h.g.answer-5);await act(b,'bid',h.g.answer+5)
+ assert.equal(a.g.myBid,h.g.answer-5)
+ await act(h,'settle')
+ assert.equal(tv.g.winners.length,2)
+ assert.equal(tv.g.teams[0].score,0);assert.equal(tv.g.teams[1].score,200)
+ await act(h,'undo');assert.equal(tv.g.bonus.completed,1)
+ await act(h,'settle');await act(h,'next')
+ await act(h,'bonusfinish')
+ assert.equal(tv.g.phase,'end');assert.equal(tv.g.bonus.completed,2)
+ assert.deepEqual(tv.g.bonus.mainWinners,['Hold1'])
+ await deny(h,'bonusstart')
+ await act(h,'undo')
+ const bonusBank=require('./bonus.json')
+ const media=bonusBank.filter(q=>q.media)
+ for(const q of media){
+   const img=await fetch(url+'/'+q.media)
+   assert.equal(img.status,200);assert.equal(img.headers.get('content-type'),'image/jpeg')
+ }
+ for(let i=2;i<bonusBank.length;i++){
+   assert.equal(h.g.id,25+i);assert.equal(tv.g.phase,'bonus-ready')
+   assert.equal(tv.g.question,undefined);assert.equal(tv.g.answer,undefined)
+   await act(h,'accept');assert.equal(tv.g.question,bonusBank[i].question)
+   if(tv.g.priceGame){
+     await act(b,'bid',h.g.answer);await act(h,'settle')
+   }else{
+     await act(h,'pause');await deny(b,'buzz');await act(h,'resume')
+     await act(b,'buzz');await act(h,'yes')
+   }
+   assert.equal(tv.g.bonus.completed,i+1)
+   await act(h,'next')
+ }
+ assert.equal(tv.g.phase,'end')
+ assert.equal(tv.g.bonus.completed,bonusBank.length)
+ assert.deepEqual(tv.g.bonus.mainWinners,['Hold1'])
+ assert.equal(tv.g.teams[1].score,100*bonusBank.length)
+ assert.equal(tv.g.used.length,25)
  await act(h,'reset');assert.equal(tv.g.teams.length,0)
 })
 
@@ -237,4 +300,42 @@ test('Pause, forbindelse, fortryd, statistik og manuelle point',{timeout:12000},
  assert.deepEqual(tv.g.stats[a.g.me],{correct:1,gap:0,fastest:3000})
  assert.equal(tv.g.stats[b.g.me].gap,1)
  assert.equal(tv.g.teams[0].score,200)
+})
+
+test('Lynquizvisninger for vært, TV og hold',()=>{
+ const vm=require('node:vm'),fs=require('node:fs')
+ const bonusBank=require('./bonus.json')
+ const teams=[{id:'a',name:'Hold A',score:0,avatar:'🦊'},{id:'b',name:'Hold B',score:0,avatar:'🦁'}]
+ const common={teams,used:Array.from({length:25},(_,i)=>i),categories:['Musik','Pristjek','Året der gik','Film & tv','Helt skævt'],rev:'r',room:'123456',out:[],songs:[],bonusTotal:bonusBank.length,stats:{},turn:null,buzz:null}
+ function render(route,state){
+   const main={innerHTML:'',addEventListener(){},querySelector(){return null}}
+   const indicator={textContent:''}
+   const document={querySelector(q){return q==='main'?main:q==='#status'?indicator:null},querySelectorAll(){return []},body:{className:'',classList:{toggle(){}},dataset:{}},addEventListener(){},hidden:true,fonts:{ready:{then(){}}}}
+   const context=vm.createContext({document,location:{pathname:route},sessionStorage:{},localStorage:{},navigator:{},window:{addEventListener(){}},io:()=>({on(){}}),setInterval(){},music:{stop(){}},tvMusic:{init(){},cue(){},beep(){}},portrait:t=>'[foto]',console})
+   vm.runInContext(fs.readFileSync('public/show.js','utf8')+'\n'+fs.readFileSync('public/app.js','utf8'),context)
+   context.data={...common,...state,host:route==='/host',me:route==='/join'?'a':undefined}
+   vm.runInContext('draw(data)',context)
+   return main.innerHTML
+ }
+ assert.match(render('/host',{phase:'end'}),/data-act="bonusstart"/)
+ assert.doesNotMatch(render('/display',{phase:'end'}),/data-act="bonusstart"/)
+ const bonus={completed:0,total:bonusBank.length,mainWinners:['Hold B']}
+ assert.match(render('/display',{phase:'bonus-ready',bonus}),/Ekstra <em>runde/)
+ const q={question:bonusBank[0].question,answer:bonusBank[0].answer,bonus,category:'Musik',id:25,points:100,durationMs:15000}
+ const preview=render('/host',{...q,phase:'preview'})
+ assert.match(preview,/Acceptér · Start 15 sek/)
+ assert.match(preview,/data-act="bonusfinish"/)
+ assert.doesNotMatch(preview,/data-act="cancel"/)
+ const open=render('/join',{...q,answer:undefined,phase:'open'})
+ assert.match(open,/data-act="buzz"/)
+ assert.doesNotMatch(open,/Taylor Swift|class="grid"/)
+ const price=render('/host',{...q,phase:'open',priceGame:true,question:'Hvad kostede den?',answer:130,bidCount:0,bids:{},photoAlt:'Hånd',media:'bonus-lot-1.jpg'})
+ assert.match(price,/bonus-lot-1.jpg/)
+ assert.match(price,/Luk bud og vis pris/)
+ const reveal=render('/host',{...q,bonus:{...bonus,completed:1},phase:'reveal',turn:'a'})
+ assert.match(reveal,/Næste spørgsmål/)
+ assert.doesNotMatch(reveal,/Til brættet/)
+ const end=render('/display',{phase:'end',bonus:{...bonus,completed:16}})
+ assert.match(end,/Lynquizzens/)
+ assert.match(end,/Hovedspillets vinder · Hold B/)
 })

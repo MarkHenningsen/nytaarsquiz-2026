@@ -19,7 +19,8 @@ const motion=(()=>{
    if(!stage||s.rev===prev?.rev)return
    const phase=s.phase
    const entering=phase!==prev?.phase
-   const delta=s.teams.map(t=>[t.id,t.score-(prev?.teams.find(a=>a.id===t.id)?.score??t.score)]).find(pair=>pair[1])
+   const sameRound=!!s.bonus===!!prev?.bonus
+   const delta=sameRound&&s.teams.map(t=>[t.id,t.score-(prev?.teams.find(a=>a.id===t.id)?.score??t.score)]).find(pair=>pair[1])
    if(delta)stage.dataset.verdict=delta[1]>0?'right':'wrong'
    if(!tv){
      if(phase==='judge'&&s.me===s.buzz)move(stage.querySelector('.callout'),rise,260)
@@ -51,6 +52,8 @@ const motion=(()=>{
      }
      move(stage.querySelector('.question'),[{opacity:.5,transform:'translateY(8px)'},{opacity:1,transform:'none'}],310)
    }
+   if(phase==='open'&&prev?.phase==='bonus-ready')move(stage.querySelector('.question'),rise,380)
+   if(phase==='bonus-ready'&&entering)move(stage.querySelector('.bonus-intro'),rise,550)
    move(stage.querySelector('.callout'),[
      {opacity:0,transform:'scale(.84)'},{opacity:1,transform:'scale(1.04)',offset:.65},{transform:'scale(1)'}],460)
    move(stage.querySelector('.answer'),[{clipPath:'inset(0 49%)',opacity:0},{clipPath:'inset(0 0%)',opacity:1}],430)
@@ -80,7 +83,7 @@ const motion=(()=>{
      const target=s.teams.find(t=>t.id===id)?.score
      const start=prev?.teams.find(t=>t.id===id)?.score
      const number=el.querySelector('b')
-     if(number&&start!=null&&target!==start){
+     if(sameRound&&number&&start!=null&&target!==start){
        const delta=[id,target-start],begin=performance.now()
        function count(now){
          if(!number.isConnected)return

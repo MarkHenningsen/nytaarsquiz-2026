@@ -1,7 +1,11 @@
 const express=require('express'), http=require('node:http'), fs=require('node:fs')
 const {randomUUID,randomInt}=require('node:crypto')
 const bank=require('./questions.json'), qr=require('qrcode')
-const categories=Object.keys(bank), cards=Object.values(bank).flat()
+const categories=Object.keys(bank), mainCards=Object.values(bank).flat()
+const bonusBank=require('./bonus.json')
+const cards=mainCards.concat(bonusBank.map(q=>[q.question,q.answer,q.media,q.alt]))
+const bonusStart=mainCards.length
+const pointsFor=id=>id>=bonusStart?100:100*(1+id%5)
 if(categories.length!==5 || Object.values(bank).some(c=>c.length!==5)) throw Error('Brug 5 × 5 spørgsmål')
 const avatars=Array.from('🦊🐼🦁🐸🐙🐧🦄🐯🐝🐳🦉🐨')
 const jpeg=require('jpeg-js')
@@ -15,7 +19,7 @@ function fresh(){
  return {room:String(randomInt(100000,1000000)),teams:[],rev:randomUUID(),phase:'lobby',used:[],out:[],turn:null,buzz:null,id:null}
 }
 const musicLengths=[139860,173000,169000,162000,103000]
-const duration=id=>musicLengths[id]??20000
+const duration=id=>musicLengths[id]??(id>=bonusStart?15000:20000)
 function serve(key,dir,now=Date.now){
  if(!key||key.length<10) throw Error('Vælg HOST_KEY med mindst 10 tegn')
  const file=dir+'/state.json'
@@ -57,26 +61,45 @@ function serve(key,dir,now=Date.now){
    return {label,at,state:structuredClone(current)}
  }
  function stat(id){
-   g.stats??={}
-   return g.stats[id]??={correct:0}
+   const round=g.bonus||g
+   round.stats??={}
+   return round.stats[id]??={correct:0}
+ }
+ function addScore(id,amount){
+   if(g.bonus)g.bonus.scores[id]+=amount
+   else team(id).score+=amount
+ }
+ function prepareBonus(){
+   g.phase='preview';g.id=bonusStart+g.bonus.completed
+   g.out=[];g.bids={};g.turn=null;g.buzz=null
+   delete g.winners;delete g.since;delete g.musicOffset
  }
  function view(s){
-   const {teams,bids={},undo,stats,...state}=g
+   const {teams,bids={},undo,stats,bonus,...state}=g
    if(undo&&s.data.host)state.undoLabel=undo.label
-   if(g.phase==='end')state.stats=stats||{}
+   if(g.phase==='end'){state.stats=(bonus?bonus.stats:stats)||{};state.bonusTotal=bonusBank.length}
+   if(bonus){
+     const top=Math.max(...teams.map(t=>t.score))
+     state.bonus={completed:bonus.completed,total:bonusBank.length,mainWinners:teams.filter(t=>t.score===top).map(t=>t.name)}
+   }
    if(g.pauseAt!=null){
      state.phase='paused';state.id=null
      delete state.buzz
    }
    // The current selection stays private until a host accepts it.
    if(state.phase==='preview'&&!s.data.host){
-     state.phase='board'
+     state.phase=bonus?'bonus-ready':'board'
      state.id=null
    }
    if(state.id==null)delete state.winners
    if(state.phase!=='open')delete state.since
    else state.serverNow=now()
-   if(state.id!=null)state.durationMs=duration(state.id)
+   if(state.id!=null){
+     state.durationMs=duration(state.id)
+     state.points=pointsFor(state.id)
+     state.category=state.id>=bonusStart?bonusBank[state.id-bonusStart].category:categories[Math.floor(state.id/5)]
+     if(state.id>=bonusStart)state.credit=bonusBank[state.id-bonusStart].credit
+   }
    const card=cards[state.id]
    const me=teams.find(t=>t.token===s.data.token)?.id
    if(Number.isInteger(card?.[1])){
@@ -88,7 +111,7 @@ function serve(key,dir,now=Date.now){
    }
    if(s.data.host)state.songs=bank.Musik.map(c=>c[1].split(' · ').at(-1))
    s.emit('state',{...state,avatars,categories,me,
-    teams:teams.map(({token,...t})=>t),question:card?.[0],
+    teams:teams.map(({token,...t})=>bonus?{...t,score:bonus.scores[t.id]}:t),question:card?.[0],
     media:card?.[2],photoAlt:card?.[3],answer:s.data.host||g.phase==='reveal'?card?.[1]:undefined,host:!!s.data.host})
  }
  function publish(advance=true){
@@ -101,7 +124,7 @@ function serve(key,dir,now=Date.now){
    for(const s of io.sockets.sockets.values()) view(s)
  }
  function reveal(winner){
-   g.used.push(g.id); g.turn=winner; g.phase='reveal'; g.buzz=null
+   if(g.bonus)g.bonus.completed++;else g.used.push(g.id); g.turn=winner; g.phase='reveal'; g.buzz=null
  }
  io.on('connection',s=>{
    s.data.token=s.handshake.auth.token
@@ -156,7 +179,7 @@ function serve(key,dir,now=Date.now){
      if(h&&a==='adjust'&&p!=='lobby'&&(p!=='open'||g.pauseAt!=null)
         &&team(v?.id)&&Number.isSafeInteger(v.amount)&&v.amount!==0&&Math.abs(v.amount)<=9999){
        g.undo=snapshot('pointrettelse',at)
-       team(v.id).score+=v.amount
+       addScore(v.id,v.amount)
        g.effect='adjust';return publish()
      }
      if(p==='open'&&Number.isInteger(price)){
@@ -173,7 +196,7 @@ function serve(key,dir,now=Date.now){
          }
          const closest=Math.min(...entries.map(([,amount])=>Math.abs(amount-price)))
          g.winners=entries.filter(([,amount])=>Math.abs(amount-price)===closest).map(([id])=>id)
-         for(const id of g.winners)team(id).score+=100*(1+g.id%5)
+         for(const id of g.winners)addScore(id,pointsFor(g.id))
          g.effect=g.winners.length?'right':'skip'
          reveal(g.winners.length===1?g.winners[0]:null)
          return publish()
@@ -184,15 +207,20 @@ function serve(key,dir,now=Date.now){
        io.emit('play',g.rev)
        return
      }
-     const labels={turn:'valg af hold',pick:'valg af felt',cancel:'annullering',accept:'åbning af spørgsmål',yes:'rigtigt svar',no:'forkert svar',skip:'lukning af spørgsmål',next:'næste trin'}
+     const labels={turn:'valg af hold',pick:'valg af felt',cancel:'annullering',accept:'åbning af spørgsmål',yes:'rigtigt svar',no:'forkert svar',skip:'lukning af spørgsmål',next:'næste trin',bonusstart:'start af lynquiz',bonusfinish:'afslutning af lynquiz'}
      const previous=h&&Object.hasOwn(labels,a)?snapshot(labels[a],at):null
      if(h&&a==='reset'){g.teams.forEach(discard);g=fresh()}
-     else if(h&&p==='lobby'&&a==='remove'&&team(v)){discard(team(v));g.teams=g.teams.filter(t=>t.id!==v)}
-     else if(h&&a==='turn'&&team(v)&&g.teams.length>=2&&(p==='lobby'||p==='board'||(p==='reveal'&&!g.turn&&g.used.length<25))){
+     else if(h&&p==='end'&&a==='bonusstart'&&!g.bonus&&g.used.length===bonusStart){
+       g.bonus={completed:0,scores:Object.fromEntries(g.teams.map(t=>[t.id,0])),stats:{}}
+       prepareBonus()
+     }else if(h&&a==='bonusfinish'&&g.bonus&&['preview','reveal'].includes(p)){
+       g.phase='end';g.id=null;g.buzz=null;delete g.since
+     }else if(h&&p==='lobby'&&a==='remove'&&team(v)){discard(team(v));g.teams=g.teams.filter(t=>t.id!==v)}
+     else if(h&&!g.bonus&&a==='turn'&&team(v)&&g.teams.length>=2&&(p==='lobby'||p==='board'||(p==='reveal'&&!g.turn&&g.used.length<25))){
        g.turn=v;g.phase='board';g.id=null
-     }else if(h&&p==='board'&&a==='pick'&&Number.isInteger(v)&&cards[v]&&!g.used.includes(v)){
+     }else if(h&&p==='board'&&a==='pick'&&Number.isInteger(v)&&v>=0&&v<bonusStart&&cards[v]&&!g.used.includes(v)){
        g.id=v;g.bids={};delete g.winners;g.phase='preview';delete g.since
-     }else if(h&&p==='preview'&&a==='cancel'){
+     }else if(h&&!g.bonus&&p==='preview'&&a==='cancel'){
        g.id=null;g.phase='board'
      }else if(h&&p==='preview'&&a==='accept'){
        g.out=[];g.bids={};g.phase='open';g.since=at;delete g.musicOffset
@@ -203,14 +231,17 @@ function serve(key,dir,now=Date.now){
        if(musicLengths[g.id])g.musicOffset=Math.max(0,at-g.since)
        g.buzz=me;g.phase='judge'
      }else if(h&&p==='judge'&&['yes','no'].includes(a)){
-       team(g.buzz).score+=(a==='yes'?100:-100)*(1+g.id%5)
+       addScore(g.buzz,(a==='yes'?1:-1)*pointsFor(g.id))
        if(a==='yes'){stat(g.buzz).correct++;reveal(g.buzz)}
        else{
          g.out.push(g.buzz);g.buzz=null;g.phase='open';g.since=at-(g.musicOffset||0)
          if(g.out.length===g.teams.length)reveal(null)
        }
      }else if(h&&p==='open'&&a==='skip')reveal(null)
-     else if(h&&p==='reveal'&&a==='next'&&(g.turn||g.used.length===25)){
+     else if(h&&p==='reveal'&&a==='next'&&g.bonus){
+       if(g.bonus.completed===bonusBank.length){g.phase='end';g.id=null}
+       else prepareBonus()
+     }else if(h&&p==='reveal'&&a==='next'&&(g.turn||g.used.length===25)){
        g.phase=g.used.length===25?'end':'board';g.id=null
      }else return view(s)
      if(previous)g.undo=previous

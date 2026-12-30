@@ -22,6 +22,7 @@ main.onclick=e=>{
  if(act==='music'){music.setup(state);return}
  if(act==='settle'&&state.bidCount<state.teams.length&&!confirm('Ikke alle har budt. Luk alligevel?'))return
  if(act==='remove'&&!confirm('Fjern holdet fra lobbyen?'))return
+ if(act==='bonusfinish'&&!confirm('Afslut lynquizzen og kår vinderen nu?'))return
  if(act==='reset'&&!confirm('Slet alle hold og point og start forfra?'))return
  if(act==='buzz'&&e.detail)return
  send(act,act==='pick'?Number(value):value)
@@ -88,7 +89,8 @@ function draw(s){
  if(clip)clip.pause()
  document.querySelector('#clip')?.pause()
  document.body.dataset.phase=s.phase
- indicator.textContent=(host?'Quizmaster':tv?'Nytårsquiz 2026':player?'Hold':'Nytårsquiz')+(s.phase==='lobby'?'':'   ·   '+s.used.length+' / 25')
+ document.body.classList.toggle('bonus',!!s.bonus)
+ indicator.textContent=(host?'Quizmaster':tv?'Nytårsquiz 2026':player?'Hold':'Nytårsquiz')+(s.bonus?'   ·   Lynquiz '+s.bonus.completed+' / '+s.bonus.total:s.phase==='lobby'?'':'   ·   '+s.used.length+' / 25')
  if(!host&&!tv&&!player){
    main.innerHTML='<small>Nytårsquizzen 2026</small><h1>Året der gik</h1><a class="btn" href="/join">Spil med →</a><a class="btn alt" href="/display">Vis på TV</a><a class="btn alt" href="/host">Quizmaster</a>';return
  }
@@ -115,19 +117,24 @@ function draw(s){
    const turn=host?'Vælg et felt':player&&s.me===s.turn?'Fortæl værten jeres valg':name(s.turn)+' <em>har turen</em>'
    body+='<h2 class="turn">'+turn+'</h2>'+board(s,host)
    if(host)body+='<details><summary>Skift tur</summary>'+choose()+'</details>'
+ }else if(p==='bonus-ready'){
+   body+='<div class="bonus-intro"><small>Lynquiz · '+(s.bonus.completed+1)+' / '+s.bonus.total+'</small><h1>'+(s.bonus.completed?'Klar til <em>næste?</em>':'Ekstra <em>runde!</em>')+'</h1><p>'+(s.bonus.completed?'Venter på næste spørgsmål':'Samme hold · Nye spørgsmål · Nye point')+'</p></div>'
  }else if(p==='end'){
    body=show.finale(s,order,title)
+   if(host&&!s.bonus)body+='<div class="bonus-launch"><h2>Mere quiz?</h2><p>'+s.bonusTotal+' blandede spørgsmål. Alle hold starter på 0 i lynquizzen. Hovedspillets vinder står fast.</p>'+button('⚡ Start lynquiz','bonusstart')+'</div>'
  }else{
-   const points=(s.id%5+1)*100
-   body+='<small class="category">'+s.categories[Math.floor(s.id/5)]+' · '+points+' point</small>'
+   const points=s.points??(s.id%5+1)*100
+   const category=s.category??s.categories[Math.floor(s.id/5)]
+   body+='<small class="category">'+(s.bonus?'Lynquiz · '+(p==='reveal'?s.bonus.completed:s.bonus.completed+1)+' / '+s.bonus.total+' · ':'')+category+' · '+points+' point</small>'
    const [heading,...details]=s.question.split('\n')
    body+='<h2 class="question">'+heading+'</h2>'
    if(details.length&&p!=='reveal')body+='<div class="adcopy">'+details.join('<br>')+'</div>'
    if(s.priceGame&&s.photoAlt&&p!=="reveal")body+='<figure class="lot original"><img src="/'+encodeURIComponent(s.media)+'" alt="'+s.photoAlt+'"></figure>'
    else if(s.priceGame&&s.media&&p!=='reveal')body+='<figure class="lot"><img src="/'+encodeURIComponent(s.media)+'" alt="Illustration af varen"><figcaption>AI-illustration</figcaption></figure>'
    else if(s.media==='film-300.jpg'&&p!=='reveal')body+='<figure class="question-portrait"><img src="/film-300.jpg" alt="Skuespilleren i rollen som Ryland Grace"><figcaption>Foto © Gage Skidmore · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></figcaption></figure>'
+   else if(s.bonus&&s.media?.endsWith('.jpg')&&p!=='reveal')body+='<figure class="question-portrait"><img src="/'+encodeURIComponent(s.media)+'" alt="'+(s.photoAlt||'Billedspørgsmål')+'"><figcaption>'+(s.credit||'')+'</figcaption></figure>'
    else if(!s.priceGame&&s.media?.endsWith('.jpg')&&(tv||p==='preview'))body+='<img id="media" alt="Billedspørgsmål" src="/'+encodeURIComponent(s.media)+'">'
-   const songOpen=p==='open'&&s.categories[Math.floor(s.id/5)]==='Musik'
+   const songOpen=p==='open'&&!s.bonus&&category==='Musik'
    if(songOpen&&(tv||host)){
      body+='<div class="record" aria-hidden="true"></div>'
      if(host)body+='<div id="songSound"></div>'
@@ -140,8 +147,8 @@ function draw(s){
    if(s.answer!=null&&!songOpen)body+='<div class="answer"><small>'+(s.priceGame?'DBA · Udbudspris':'Facit')+'</small>'+(s.priceGame?kroner(s.answer):s.answer)+'</div>'
    if(s.priceGame)body+=pricePanel(s,points)
    if(host&&p==='preview'){
-     body+='<div class="preview-actions"><p>Kun du kan se spørgsmålet. TV’et viser stadig brættet.</p>'+
-      button(s.id<5?'Acceptér · Start sangen':'Acceptér · Start 20 sek.','accept')+button('Vælg et andet felt','cancel','','alt')+'</div>'
+     body+='<div class="preview-actions"><p>Kun du kan se spørgsmålet. '+(s.bonus?'TV’et venter på dig.':'TV’et viser stadig brættet.')+'</p>'+
+      button(s.id<5?'Acceptér · Start sangen':'Acceptér · Start '+s.durationMs/1000+' sek.','accept')+(s.bonus?button('Afslut lynquiz','bonusfinish','','alt'):button('Vælg et andet felt','cancel','','alt'))+'</div>'
    }
    if(p==='open'&&!s.priceGame){
      if(player){
@@ -159,7 +166,7 @@ function draw(s){
    if(p==='reveal'){
      if(s.priceGame)body+='<h2 class="result">'+(s.winners.length>1?'Lige tæt · Alle vindere får fulde point':s.turn?name(s.turn)+' var tættest':'Ingen bud')+'</h2>'
      else body+='<h2 class="result">'+(s.turn?name(s.turn)+' +'+points:'Ingen ramte rigtigt')+'</h2>'
-     if(host)body+=s.used.length===25?button('Kår vinderen','next'):s.turn?button('Til brættet →','next'):choose()
+     if(host)body+=s.bonus?button(s.bonus.completed===s.bonus.total?'Kår lynquizvinderen':'Næste spørgsmål →','next')+(s.bonus.completed<s.bonus.total?button('Afslut lynquiz','bonusfinish','','alt'):''):s.used.length===25?button('Kår vinderen','next'):s.turn?button('Til brættet →','next'):choose()
    }
  }
  if(host&&['lobby','board','preview'].includes(p)&&(p!=='preview'||s.songs[s.id]))body+=button('Musik · Vælg lydfiler','music','','alt')

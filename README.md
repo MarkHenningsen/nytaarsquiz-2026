@@ -77,3 +77,9 @@ Musikfelternes ur følger hele den indsendte sang. Buzz sætter sangen på pause
 - **± Point** lægger point til eller trækker dem fra ét hold uden at ændre statistikken. Sæt åbne spørgsmål på pause først.
 - Aktivér lyd på TV-pc’en før start for at høre signalerne. TV’et tæller de sidste fem sekunder ned med lyd i buzzerrunderne.
 - Finalen viser podiet med delte placeringer. Flest rigtige tæller godkendte buzzersvar. Hurtigste buzz måles fra seneste åbning af buzzeren, også ved forkert svar. Bedste prisgæt er den mindste forskel i kroner. Pauser tæller ikke med.
+
+## Valgfri lynquiz
+
+Når de 25 felter er afsluttet og hovedspillets vinder er kåret, kan værten vælge **Start lynquiz**. De samme hold fortsætter, men med en separat pointtavle, der starter på 0. Hovedspillets resultater bevares. Lynquizzen har 16 nye blandede spørgsmål fra `bonus.json`, herunder fire DBA-budrunder med foto, musikspørgsmål i tekst, fotoquiz og årsfakta.
+
+Værten forhåndsviser og åbner hvert spørgsmål. Buzzerrunder har 15 sekunder, rigtigt svar giver 100 point og forkert svar koster 100. Pristjek giver 100 til nærmeste bud og alle ved lighed. Pristjek kan lukkes manuelt efter de vejledende 15 sekunder. Værten kan afslutte lynquizzen før sidste spørgsmål og kåre en selvstændig vinder. Pause, genforbindelse og fortryd virker også i lynquizzen.
