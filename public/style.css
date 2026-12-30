@@ -256,3 +256,7 @@ summary{padding:1em;color:var(--muted)}
 .mobile .record{height:14svh}
 @keyframes spinDisc{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:no-preference){.record{animation:spinDisc 5s linear infinite}}
+.tv .tvMusic,#tvPlayback button{width:auto;font-size:.74em;padding:.5em .9em;margin:0}
+.tv header:has(.tvMusic:not([hidden]))~main .sound{position:static;margin:.6em auto 0}
+.tvMusic[hidden],#removePack[hidden]{display:none}
+.tv .musicSetup{font-size:17px}

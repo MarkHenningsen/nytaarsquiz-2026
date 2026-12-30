@@ -141,5 +141,5 @@ const music=(()=>{
    if(!video)return ''
    return '<iframe id="youtube" title="YouTube på værtsmobilen" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/'+video.id+'?autoplay=1&amp;playsinline=1&amp;start='+video.start+'"></iframe><p class="playNote">Tryk på ▶ i videoen, hvis den ikke starter.</p>'
  }
- return {setup,start,stop}
+ return {setup,start,stop,stored,save}
 })()

@@ -4,6 +4,7 @@ const host=route==='/host', tv=route==='/display', player=route==='/join'
 document.body.className=tv?'tv':'mobile'
 const socket=io({auth:{key:host?sessionStorage.hostKey:null,token:player?localStorage.token:null}})
 let state,audio,clip,openedAt
+if(tv)tvMusic.init()
 function send(action,value){
  if(socket.connected)socket.emit('act',{action,value,rev:state.rev})
 }
@@ -127,6 +128,7 @@ function draw(s){
    if(songOpen&&(tv||host)){
      body+='<div class="record" aria-hidden="true"></div>'
      if(host)body+='<div id="songSound"></div>'
+     if(tv)body+='<div id="tvPlayback"></div>'
    }
    if(s.media?.endsWith('.mp3')&&p==='open'){
      if(host)body+=button('Afspil på TV','play')
@@ -197,11 +199,13 @@ socket.on('state',s=>{
  }
  const before=motion.capture()
  draw(s);tick();fit()
+ if(tv)tvMusic.update(s)
  if(host&&s.host&&s.phase==='open'&&s.songs[s.id])music.start(s)
  motion.play(previous,s,before)
 })
 let wasOffline=false,wakeLock,requesting=false,syncing=false
 function offline(){
+ if(tv)tvMusic.stop()
  music.stop()
  document.querySelector('#youtube')?.remove()
  wasOffline=true

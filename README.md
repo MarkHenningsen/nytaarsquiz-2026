@@ -61,3 +61,9 @@ Brug samme domæne og browser, og undgå privat browsing. Hvis værtsfanen lukke
 Når værten accepterer, starter tiden, og mobilen forsøger at afspille lyd uden video. Tryk på afspil, hvis browseren blokerer lyd. Et buzz stopper lyden, og ved forkert svar starter klippet forfra. Hold og TV ser ingen afspiller. Uden lyd kan spørgsmålene besvares ud fra teksten.
 
 YouTube er slået fra som standard. Hvis du aktivt vælger at vise video på værtsmobilen, bruges dine gemte links kun for felter uden lydfil. En synlig video kan afsløre titlen på værtsmobilen.
+
+## Privat musikpakke på TV-pc’en
+
+Åbn /display. Klik på **Indlæs musik**, vælg den originale Midnat-26-Musik.zip direkte, og vent på, at alle fem sange er klar. Luk vinduet. Pakken ligger kun i browserens lokale database. Klik på **Aktivér musik** efter genindlæsning for at tillade lyd igen. Vælg **Fjern musik** i samme menu for at slette pakken.
+
+Spillet bruger de første 20 sekunder fra hvert nummer med tilpasset lydstyrke og kort udtoning. Buzz stopper musikken. Ved forkert svar starter klippet forfra. Lad værtsmobilens egne lydfelter stå tomme og YouTube slået fra, når TV’et spiller musikken, så lyden ikke kommer fra begge enheder.
