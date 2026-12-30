@@ -51,7 +51,7 @@ Foto i Film & tv til 300 point · [Ryan Gosling 2017 by Gage Skidmore](https://c
 De otte DBA-priser er udbudspriser aflæst 30. december 2026. Fotos er fra de konkrete annoncer, skaleret og komprimeret til spillet.
 
 - [Vintage mannequin-hånd](https://www.dba.dk/recommerce/forsale/item/27974852) – 130 kr.
-- [Girafkostume](https://www.dba.dk/recommerce/forsale/item/23902554) – 5.500 kr.
+- Märklin H0 ST800 i grøn udgave fra ca. 1952–1954 – 12.595 kr. (foto og annoncepris fra værten).
 - [Neonskilt med Mads](https://www.dba.dk/recommerce/forsale/item/27445690) – 200 kr.
 - [Defekt Wurlitzer-jukeboks](https://www.dba.dk/recommerce/forsale/item/27688036) – 16.000 kr.
 - [Kinesisk lykkeamulet med en skorpion](https://www.dba.dk/recommerce/forsale/item/25053011) – 65 kr.
