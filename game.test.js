@@ -159,7 +159,7 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  await act(h,'bonusstart')
  assert.equal(h.g.phase,'preview');assert.equal(tv.g.phase,'bonus-ready')
  assert.equal(tv.g.question,undefined);assert.equal(tv.g.answer,undefined)
- assert.equal(h.g.id,25);assert.equal(h.g.durationMs,30000);assert.equal(h.g.track,5);assert.equal(h.g.startMs,0)
+ assert.equal(h.g.id,25);assert.equal(h.g.durationMs,48000);assert.equal(h.g.track,5);assert.equal(h.g.startMs,0)
  assert.ok(tv.g.teams.every(t=>t.score===0))
  assert.deepEqual(tv.g.bonus.mainWinners,['Hold1'])
  await deny(a,'accept');await deny(h,'pick',25);await deny(h,'cancel')
@@ -208,7 +208,7 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
    if(bonusBank[i].category==='Musik'){
      assert.equal(tv.g.track,bonusBank[i].track)
      assert.equal(tv.g.startMs,bonusBank[i].startMs)
-     assert.ok(tv.g.durationMs>15000)
+     assert.equal(tv.g.durationMs,[48000,60000,32000,36000,60000][tv.g.track-5])
      assert.equal(tv.g.answer,undefined)
    }
    if(tv.g.priceGame){
@@ -330,7 +330,7 @@ test('Lynquizvisninger for vært, TV og hold',()=>{
  assert.doesNotMatch(render('/display',{phase:'end'}),/data-act="bonusstart"/)
  const bonus={completed:0,total:bonusBank.length,mainWinners:['Hold B']}
  assert.match(render('/display',{phase:'bonus-ready',bonus}),/Ekstra <em>runde/)
- const q={question:bonusBank[0].question,answer:bonusBank[0].answer,bonus,category:'Musik',id:25,points:100,durationMs:30000,track:5,startMs:0}
+ const q={question:bonusBank[0].question,answer:bonusBank[0].answer,bonus,category:'Musik',id:25,points:100,durationMs:48000,track:5,startMs:0}
  const preview=render('/host',{...q,phase:'preview'})
  assert.match(preview,/Acceptér · Start sangen/)
  assert.match(preview,/data-act="bonusfinish"/)

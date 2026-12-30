@@ -3,13 +3,13 @@ const tvMusic=(()=>{
  const musicKey='tv:midnat26:unlock:v1'
  const key='tv:midnat26:v1'
  // Integrated loudness of the full tracks in point order.
- const levels=[-9.8,-10.1,-16.9,-6.5,-8.0]
+ const levels=[-9.8,-10.1,-16.9,-6.5,-8.0,-13.5,-9.4,-9.3,-9.3,-11.5]
  let ctx,source,tracks,sequence=0,ready,enabled=false,loading=true
  const menu=document.createElement('button')
  const dialog=document.createElement('dialog')
  function label(){
    menu.textContent=loading?'Klargør musik…':!tracks?'Lås musik op':
-     !enabled||ctx?.state!=='running'?'▶ Aktivér og test lyd':'♫ Lyd klar · 5/5'
+     !enabled||ctx?.state!=='running'?'▶ Aktivér og test lyd':'♫ Lyd klar · 5/5 · Lyn '+bonusTracks.size+'/5'
  }
  function beep(test=false){
    if(ctx?.state!=='running')return
@@ -82,17 +82,24 @@ const tvMusic=(()=>{
    const secret=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
    ctx??=new AudioContext()
    let done=0
-   const result=await Promise.all(levels.map(async (_,i)=>{
-     const response=await fetch('/music26/'+(i+1)+'00.bin',{cache:'no-cache',signal:AbortSignal.timeout(30000)})
+   async function decode(i){
+     const path=i<5?(i+1)+'00':'lyn'+(i-4)
+     const response=await fetch('/music26/'+path+'.bin',{cache:'no-cache',signal:AbortSignal.timeout(30000)})
      if(!response.ok)throw Error('Mangler klip')
      const data=new Uint8Array(await response.arrayBuffer())
      const clip=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.slice(12))
      const buffer=await ctx.decodeAudioData(clip)
-     if(buffer.duration<100)throw Error('For kort lydfil')
-     status.textContent='Klargør musik · '+(++done)+' af 5'
+     if(buffer.duration<(i<5?100:29.95))throw Error('For kort lydfil')
+     status.textContent='Klargør musik · '+(++done)+' af 10'
      return buffer
-   }))
+   }
+   const result=await Promise.all(levels.slice(0,5).map((_,i)=>decode(i)))
+   const extra=await Promise.allSettled(levels.slice(5).map((_,i)=>decode(i+5)))
    tracks=result
+   extra.forEach((item,i)=>{
+     if(item.status==='fulfilled')bonusTracks.set(i+5,item.value)
+   })
+   status.textContent='Hovedspil 5/5 · Lynquiz '+bonusTracks.size+'/5'
    try{localStorage.setItem(musicKey,code)}catch{}
  }
  const bonusKey=i=>'lyn2026:v1:'+i
@@ -106,11 +113,12 @@ const tvMusic=(()=>{
    if(decoded.duration<29.95)throw Error('Kort klip')
    if(file)await music.save([[bonusKey(i),file]])
    bonusTracks.set(i,decoded)
+   label()
    return decoded
  }
  function setupBonus(){
    const details=document.createElement('details')
-   details.innerHTML='<summary>Lynquiz · 5 separate lydklip</summary><p>Vælg mindst 30 sekunders lyd pr. klip på TV-computeren. De første 30 sekunder bruges. Filerne gemmes i denne browser.</p>'
+   details.innerHTML='<summary>Lynquiz · lokal reserve</summary><p>Vælg mindst 30 sekunders lyd pr. klip på TV-computeren. Tiden følger de oprindelige kliplængder. Filerne gemmes i denne browser.</p>'
    dialog.querySelector('#donePack').before(details)
    for(let i=5;i<10;i++){
      const row=document.createElement('label')
@@ -135,7 +143,7 @@ const tvMusic=(()=>{
    document.querySelector('header').insertBefore(menu,document.querySelector('#status'))
    label()
    dialog.className='musicSetup'
-   dialog.innerHTML='<h2>Musik på TV</h2><p>Indtast musikkoden én gang. De fem klip hentes automatisk på denne enhed.</p><form><input type="password" aria-label="Musikkode" placeholder="Musikkode" autocomplete="off" required><button>Hent og aktivér</button></form><p role="status"></p><details><summary>Brug lokal ZIP i stedet</summary><input aria-label="Vælg musikpakke" type="file" accept=".zip"></details><button class="alt" id="removePack">Glem musik på denne enhed</button><button id="donePack">Luk</button>'
+   dialog.innerHTML='<h2>Musik på TV</h2><p>Indtast musikkoden én gang. Alle ti klip hentes automatisk på denne enhed.</p><form><input type="password" aria-label="Musikkode" placeholder="Musikkode" autocomplete="off" required><button>Hent og aktivér</button></form><p role="status"></p><details><summary>Brug lokal ZIP i stedet</summary><input aria-label="Vælg musikpakke" type="file" accept=".zip"></details><button class="alt" id="removePack">Glem musik på denne enhed</button><button id="donePack">Luk</button>'
    document.body.append(dialog)
    setupBonus()
    const status=dialog.querySelector('[role=status]'),input=dialog.querySelector('[type=file]'),remove=dialog.querySelector('#removePack')
@@ -163,7 +171,7 @@ const tvMusic=(()=>{
      if((activateOnly&&tracks)||menu.hidden)return
      form.hidden=!!tracks
      remove.hidden=!tracks
-     if(tracks)status.textContent='Alle fem sange er klar. Du bør høre en kort testtone.'
+     if(tracks)status.textContent='Hovedspil 5/5 · Lynquiz '+bonusTracks.size+'/5. Du bør høre en kort testtone.'
      dialog.showModal()
    }
    dialog.querySelector('#donePack').onclick=()=>dialog.close()
@@ -189,7 +197,7 @@ const tvMusic=(()=>{
    }
    remove.onclick=async()=>{
      try{await music.save([[key,null]])}catch{status.textContent='Kunne ikke slette den gemte pakke.';return}
-     localStorage.removeItem(musicKey);form.hidden=false;tracks=null;stop();label();remove.hidden=true;status.textContent='Musikken er fjernet.'
+     localStorage.removeItem(musicKey);form.hidden=false;tracks=null;bonusTracks.clear();stop();label();remove.hidden=true;status.textContent='Musikken er fjernet.'
    }
    const supplied=new URLSearchParams(location.hash.slice(1)).get('musik')
    if(supplied!==null)history.replaceState(null,'',location.pathname+location.search)
@@ -241,7 +249,7 @@ const tvMusic=(()=>{
      if(elapsed>=s.durationMs/1000||offset>=buffer.duration)return
      const gain=ctx.createGain(),now=ctx.currentTime
      const duration=Math.min(s.durationMs/1000-elapsed,buffer.duration-offset)
-     const volume=s.bonus ? 0.65 : Math.pow(10,(-17-levels[s.track])/20)
+     const volume=Math.pow(10,(-17-levels[s.track])/20)
      gain.gain.setValueAtTime(volume,now)
      gain.gain.setValueAtTime(volume,now+Math.max(0,duration-.3))
      gain.gain.linearRampToValueAtTime(0,now+duration)

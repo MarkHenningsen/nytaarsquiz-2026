@@ -66,7 +66,7 @@ YouTube er slået fra som standard. Hvis du aktivt vælger at vise video på væ
 
 Åbn /display over HTTPS, tryk på **Lås musik op** og indtast den private musikkode. Det er en anden kode end HOST_KEY. Ved et privat link med koden i #musik fjernes fragmentet fra adresselinjen ved indlæsning. Del kun det almindelige link med gæsterne. Koden gemmes lokalt i TV-browseren. Vælg **Glem musik på denne enhed** i musikmenuen efter festen på en delt computer.
 
-Hver gang siden åbnes, hentes de fem krypterede lydklip automatisk og dekodes lokalt. Tryk på **Aktivér og test lyd**. Kontrollér, at testtonen kan høres og at der står **Lyd klar · 5/5**. Den gamle ZIP kan stadig bruges som reserve. Lad lydfiler og YouTube på værtsmobilen være slået fra, når TV’et spiller musikken.
+Hver gang siden åbnes, hentes de ti krypterede lydklip automatisk og dekodes lokalt. Tryk på **Aktivér og test lyd**. Kontrollér, at testtonen kan høres og at der står **Lyd klar · 5/5 · Lyn 5/5**. Den gamle ZIP kan stadig bruges som reserve. Lad lydfiler og YouTube på værtsmobilen være slået fra, når TV’et spiller musikken.
 
 Musikfelternes ur følger hele den indsendte sang. Buzz sætter sangen på pause. Efter et forkert svar fortsætter sangen fra samme sted. Holdene gætter kunstneren. I duetten godkendes ét af de to navne.
 
@@ -80,10 +80,10 @@ Musikfelternes ur følger hele den indsendte sang. Buzz sætter sangen på pause
 
 ## Valgfri lynquiz
 
-Når de 25 felter er afsluttet og hovedspillets vinder er kåret, kan værten vælge **Start lynquiz**. De samme hold fortsætter, men med en separat pointtavle, der starter på 0. Hovedspillets resultater bevares. Lynquizzen har 20 nye blandede spørgsmål fra `bonus.json`, herunder otte DBA-budrunder med foto, fem separate musikrunder på 30 sekunder med alders- og kunstnergæt, fotoquiz og årsfakta.
+Når de 25 felter er afsluttet og hovedspillets vinder er kåret, kan værten vælge **Start lynquiz**. De samme hold fortsætter, men med en separat pointtavle, der starter på 0. Hovedspillets resultater bevares. Lynquizzen har 20 nye blandede spørgsmål fra `bonus.json`, herunder otte DBA-budrunder med foto, fem separate musikrunder på 32–60 sekunder med alders- og kunstnergæt, fotoquiz og årsfakta.
 
 Værten forhåndsviser og åbner hvert spørgsmål. Buzzerrunder uden musik har 15 sekunder. Rigtigt svar giver 100 point og forkert svar koster 100. Pristjek giver 100 til nærmeste bud og alle ved lighed. Pristjek kan lukkes manuelt efter de vejledende 15 sekunder. Værten kan afslutte lynquizzen før sidste spørgsmål og kåre en selvstændig vinder. Pause, genforbindelse og fortryd virker også i lynquizzen.
 
 Åbn [prøvevisningen](/prove.html) på quizserveren for at se de to finaler med fiktive hold uden forbindelse til spillet.
 
-På TV-computeren åbner du lydmenuen og vælger **Lynquiz · 5 separate lydklip**. Indlæs i rækkefølgen Hips Don’t Lie, Yeah!, Levels, One Dance og Can’t Get You Out of My Head. Brug mindst 30 sekunder pr. fil. Klippene gemmes lokalt i browseren og er uafhængige af musikkoden. Uden klip skal værten selv afspille sangen ved accept.
+Lynquizzen henter automatisk fem egne klip med samme musikkode. Tiden følger hele klippet. Den lokale ZIP indeholder kun hovedspillet.
