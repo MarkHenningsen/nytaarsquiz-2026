@@ -55,7 +55,7 @@ De otte DBA-priser er udbudspriser aflæst 30. december 2026. Fotos er fra de ko
 - Retroglansbilleder på 24 cm – 60 kr. samlet (foto og annoncepris fra værten).
 - [Defekt Wurlitzer-jukeboks](https://www.dba.dk/recommerce/forsale/item/27688036) – 16.000 kr.
 - [Kinesisk lykkeamulet med en skorpion](https://www.dba.dk/recommerce/forsale/item/25053011) – 65 kr.
-- [30 vintage bord- og figurlightere](https://www.dba.dk/recommerce/forsale/item/25998121) – 1.800 kr.
+- Væglampe – 7.500 kr. (foto og annoncepris fra værten).
 - [Pølsemutter – klassisk dansk pølsevogn](https://www.dba.dk/recommerce/forsale/item/27936318) – 65.000 kr. (annoncefeltets pris, foto fra værten).
 - [Elgkranie med skævt gevir](https://www.dba.dk/recommerce/forsale/item/27032934) – 575 kr.
 - [James Van Der Beek](https://apnews.com/article/8668938cf9ee4a4608a0750c0ee3abd3)
