@@ -80,8 +80,10 @@ Musikfelternes ur følger hele den indsendte sang. Buzz sætter sangen på pause
 
 ## Valgfri lynquiz
 
-Når de 25 felter er afsluttet og hovedspillets vinder er kåret, kan værten vælge **Start lynquiz**. De samme hold fortsætter, men med en separat pointtavle, der starter på 0. Hovedspillets resultater bevares. Lynquizzen har 20 nye blandede spørgsmål fra `bonus.json`, herunder otte DBA-budrunder med foto, fem lydrunder med sangtitler fra hovedspillet (andet startpunkt, tid til sangen slutter), fotoquiz og årsfakta.
+Når de 25 felter er afsluttet og hovedspillets vinder er kåret, kan værten vælge **Start lynquiz**. De samme hold fortsætter, men med en separat pointtavle, der starter på 0. Hovedspillets resultater bevares. Lynquizzen har 20 nye blandede spørgsmål fra `bonus.json`, herunder otte DBA-budrunder med foto, fem separate musikrunder på 30 sekunder med alders- og kunstnergæt, fotoquiz og årsfakta.
 
 Værten forhåndsviser og åbner hvert spørgsmål. Buzzerrunder uden musik har 15 sekunder. Rigtigt svar giver 100 point og forkert svar koster 100. Pristjek giver 100 til nærmeste bud og alle ved lighed. Pristjek kan lukkes manuelt efter de vejledende 15 sekunder. Værten kan afslutte lynquizzen før sidste spørgsmål og kåre en selvstændig vinder. Pause, genforbindelse og fortryd virker også i lynquizzen.
 
 Åbn [prøvevisningen](/prove.html) på quizserveren for at se de to finaler med fiktive hold uden forbindelse til spillet.
+
+På TV-computeren åbner du lydmenuen og vælger **Lynquiz · 5 separate lydklip**. Indlæs i rækkefølgen Hips Don’t Lie, Yeah!, Levels, One Dance og Can’t Get You Out of My Head. Brug mindst 30 sekunder pr. fil. Klippene gemmes lokalt i browseren og er uafhængige af musikkoden. Uden klip skal værten selv afspille sangen ved accept.

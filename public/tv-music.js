@@ -95,6 +95,41 @@ const tvMusic=(()=>{
    tracks=result
    try{localStorage.setItem(musicKey,code)}catch{}
  }
+ const bonusKey=i=>'lyn2026:v1:'+i
+ const bonusTracks=new Map()
+ async function bonusBuffer(i,file){
+   if(!file&&bonusTracks.has(i))return bonusTracks.get(i)
+   const blob=file||await music.stored('get',bonusKey(i))
+   if(!blob)return
+   ctx??=new AudioContext()
+   const decoded=await ctx.decodeAudioData(await blob.arrayBuffer())
+   if(decoded.duration<29.95)throw Error('Kort klip')
+   if(file)await music.save([[bonusKey(i),file]])
+   bonusTracks.set(i,decoded)
+   return decoded
+ }
+ function setupBonus(){
+   const details=document.createElement('details')
+   details.innerHTML='<summary>Lynquiz · 5 separate lydklip</summary><p>Vælg mindst 30 sekunders lyd pr. klip på TV-computeren. De første 30 sekunder bruges. Filerne gemmes i denne browser.</p>'
+   dialog.querySelector('#donePack').before(details)
+   for(let i=5;i<10;i++){
+     const row=document.createElement('label')
+     row.textContent='Lynklip '+(i-4)+' · '
+     const file=document.createElement('input'),status=document.createElement('span')
+     file.type='file';file.accept='audio/*'
+     row.append(status,file);details.append(row)
+     music.stored('get',bonusKey(i)).then(blob=>{
+       if(!file.files.length)status.textContent=blob?'Gemt':'Mangler'
+     }).catch(()=>status.textContent='Lager utilgængeligt')
+     file.onchange=async()=>{
+       if(!file.files.length)return
+       status.textContent='Klargør…';file.disabled=true
+       try{await bonusBuffer(i,file.files[0]);status.textContent='Gemt'}
+       catch{status.textContent='Ikke gemt. Vælg mindst 30 sekunders lyd.'}
+       finally{file.disabled=false}
+     }
+   }
+ }
  function init(){
    menu.className='tvMusic alt'
    document.querySelector('header').insertBefore(menu,document.querySelector('#status'))
@@ -102,6 +137,7 @@ const tvMusic=(()=>{
    dialog.className='musicSetup'
    dialog.innerHTML='<h2>Musik på TV</h2><p>Indtast musikkoden én gang. De fem klip hentes automatisk på denne enhed.</p><form><input type="password" aria-label="Musikkode" placeholder="Musikkode" autocomplete="off" required><button>Hent og aktivér</button></form><p role="status"></p><details><summary>Brug lokal ZIP i stedet</summary><input aria-label="Vælg musikpakke" type="file" accept=".zip"></details><button class="alt" id="removePack">Glem musik på denne enhed</button><button id="donePack">Luk</button>'
    document.body.append(dialog)
+   setupBonus()
    const status=dialog.querySelector('[role=status]'),input=dialog.querySelector('[type=file]'),remove=dialog.querySelector('#removePack')
    const form=dialog.querySelector('form'),codeInput=form.querySelector('input')
    const message='Kunne ikke hente musikken. Tjek koden og internetforbindelsen.'
@@ -175,13 +211,18 @@ const tvMusic=(()=>{
  async function update(s){
    stop()
    const token=sequence
-   menu.hidden=!['lobby','board'].includes(s.phase)
+   menu.hidden=!['lobby','board','end','bonus-ready'].includes(s.phase)
    if(menu.hidden&&dialog.open&&s.phase!=='open')dialog.close()
    const panel=document.querySelector('#tvPlayback')
    if(!panel||s.phase!=='open'||s.track==null||!remaining())return
    await ready
    if(token!==sequence)return
-   if(!tracks){
+   let buffer
+   if(s.bonus){
+     try{buffer=await bonusBuffer(s.track)}catch{}
+     if(token!==sequence)return
+     if(!buffer){panel.textContent='Lynklip '+(s.track-4)+' · Afspil fra værten';return}
+   }else if(!tracks){
      panel.innerHTML='<button class="alt">Lås musik op på TV’et</button>'
      panel.firstChild.onclick=()=>{menu.hidden=false;menu.click()}
      return
@@ -193,14 +234,14 @@ const tvMusic=(()=>{
    }
    if(ctx?.state!=='running')return retry()
    try{
-     const buffer=tracks[s.track]
+     buffer??=tracks[s.track]
      if(token!==sequence||!panel.isConnected)return
      const elapsed=Math.max(0,(performance.now()-openedAt)/1000)
      const offset=s.startMs/1000+(elapsed<.5?0:elapsed)
      if(elapsed>=s.durationMs/1000||offset>=buffer.duration)return
      const gain=ctx.createGain(),now=ctx.currentTime
      const duration=Math.min(s.durationMs/1000-elapsed,buffer.duration-offset)
-     const volume=Math.pow(10,(-17-levels[s.track])/20)
+     const volume=s.bonus ? 0.65 : Math.pow(10,(-17-levels[s.track])/20)
      gain.gain.setValueAtTime(volume,now)
      gain.gain.setValueAtTime(volume,now+Math.max(0,duration-.3))
      gain.gain.linearRampToValueAtTime(0,now+duration)

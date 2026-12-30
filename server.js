@@ -21,7 +21,7 @@ function fresh(){
 const musicLengths=[139860,173000,169000,162000,103000]
 const trackFor=id=>id<5?id:bonusBank[id-bonusStart]?.track
 const startFor=id=>bonusBank[id-bonusStart]?.startMs??0
-const duration=id=>trackFor(id)!=null?musicLengths[trackFor(id)]-startFor(id):(id>=bonusStart?15000:20000)
+const duration=id=>trackFor(id)>=5?30000:trackFor(id)!=null?musicLengths[trackFor(id)]-startFor(id):(id>=bonusStart?15000:20000)
 function serve(key,dir,now=Date.now){
  if(!key||key.length<10) throw Error('Vælg HOST_KEY med mindst 10 tegn')
  const file=dir+'/state.json'

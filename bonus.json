@@ -1,10 +1,10 @@
 [
   {
     "category": "Musik",
-    "question": "Gæt sangtitlen",
-    "answer": "I Just Might",
-    "track": 1,
-    "startMs": 65000
+    "question": "Hvor gammel blev sangen i 2026? 10, 15, 20 eller 25 år?",
+    "answer": "20 år · Shakira feat. Wyclef Jean – Hips Don’t Lie (2006)",
+    "track": 5,
+    "startMs": 0
   },
   {
     "category": "Pristjek",
@@ -35,10 +35,10 @@
   },
   {
     "category": "Musik",
-    "question": "Gæt sangtitlen",
-    "answer": "Ringer om natten",
-    "track": 3,
-    "startMs": 69000
+    "question": "Hvem er hovedkunstneren på dette hit?",
+    "answer": "Usher · Yeah! feat. Lil Jon og Ludacris (2004)",
+    "track": 6,
+    "startMs": 0
   },
   {
     "category": "Pristjek",
@@ -69,10 +69,10 @@
   },
   {
     "category": "Musik",
-    "question": "Gæt sangtitlen",
-    "answer": "Aperture",
-    "track": 4,
-    "startMs": 30000
+    "question": "Hvor gammel blev sangen i 2026? 10, 15, 20 eller 25 år?",
+    "answer": "15 år · Avicii – Levels (2011)",
+    "track": 7,
+    "startMs": 0
   },
   {
     "category": "Pristjek",
@@ -100,10 +100,10 @@
   },
   {
     "category": "Musik",
-    "question": "Gæt sangtitlen",
-    "answer": "Den danske sommer",
-    "track": 0,
-    "startMs": 59000
+    "question": "Hvem er hovedkunstneren på dette hit?",
+    "answer": "Drake · One Dance feat. Wizkid og Kyla (2016)",
+    "track": 8,
+    "startMs": 0
   },
   {
     "category": "Pristjek",
@@ -114,10 +114,10 @@
   },
   {
     "category": "Musik",
-    "question": "Gæt sangtitlen",
-    "answer": "Før vi går hjem",
-    "track": 2,
-    "startMs": 63000
+    "question": "Hvor gammel blev sangen i 2026? 10, 15, 20 eller 25 år?",
+    "answer": "25 år · Kylie Minogue – Can’t Get You Out of My Head (2001)",
+    "track": 9,
+    "startMs": 0
   },
   {
     "category": "Pristjek",

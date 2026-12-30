@@ -159,7 +159,7 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  await act(h,'bonusstart')
  assert.equal(h.g.phase,'preview');assert.equal(tv.g.phase,'bonus-ready')
  assert.equal(tv.g.question,undefined);assert.equal(tv.g.answer,undefined)
- assert.equal(h.g.id,25);assert.equal(h.g.durationMs,108000);assert.equal(h.g.track,1);assert.equal(h.g.startMs,65000)
+ assert.equal(h.g.id,25);assert.equal(h.g.durationMs,30000);assert.equal(h.g.track,5);assert.equal(h.g.startMs,0)
  assert.ok(tv.g.teams.every(t=>t.score===0))
  assert.deepEqual(tv.g.bonus.mainWinners,['Hold1'])
  await deny(a,'accept');await deny(h,'pick',25);await deny(h,'cancel')
@@ -195,7 +195,7 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  const bonusBank=require('./bonus.json')
  assert.equal(bonusBank.length,20)
  assert.equal(bonusBank.filter(q=>Number.isInteger(q.answer)&&q.media).length,8)
- assert.deepEqual(bonusBank.filter(q=>q.category==='Musik').map(q=>q.track).sort(),[0,1,2,3,4])
+ assert.deepEqual(bonusBank.filter(q=>q.category==='Musik').map(q=>q.track).sort(),[5,6,7,8,9])
  const media=bonusBank.filter(q=>q.media)
  for(const q of media){
    const img=await fetch(url+'/'+q.media)
@@ -330,17 +330,17 @@ test('Lynquizvisninger for vært, TV og hold',()=>{
  assert.doesNotMatch(render('/display',{phase:'end'}),/data-act="bonusstart"/)
  const bonus={completed:0,total:bonusBank.length,mainWinners:['Hold B']}
  assert.match(render('/display',{phase:'bonus-ready',bonus}),/Ekstra <em>runde/)
- const q={question:bonusBank[0].question,answer:bonusBank[0].answer,bonus,category:'Musik',id:25,points:100,durationMs:108000,track:1,startMs:65000}
+ const q={question:bonusBank[0].question,answer:bonusBank[0].answer,bonus,category:'Musik',id:25,points:100,durationMs:30000,track:5,startMs:0}
  const preview=render('/host',{...q,phase:'preview'})
  assert.match(preview,/Acceptér · Start sangen/)
  assert.match(preview,/data-act="bonusfinish"/)
  assert.doesNotMatch(preview,/data-act="cancel"/)
  const open=render('/join',{...q,answer:undefined,phase:'open'})
  assert.match(open,/data-act="buzz"/)
- assert.doesNotMatch(open,/I Just Might|class="grid"/)
+ assert.doesNotMatch(open,/Shakira|Hips Don’t Lie|class="grid"/)
  const tvOpen=render('/display',{...q,answer:undefined,phase:'open'})
  assert.match(tvOpen,/tvPlayback/)
- assert.doesNotMatch(tvOpen,/I Just Might/)
+ assert.doesNotMatch(tvOpen,/Shakira|Hips Don’t Lie/)
  const price=render('/host',{...q,phase:'open',priceGame:true,question:'Hvad kostede den?',answer:130,bidCount:0,bids:{},photoAlt:'Hånd',media:'bonus-lot-1.jpg'})
  assert.match(price,/bonus-lot-1.jpg/)
  assert.match(price,/Luk bud og vis pris/)

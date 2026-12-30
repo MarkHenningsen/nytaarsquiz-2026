@@ -147,7 +147,7 @@ function draw(s){
    if(s.answer!=null&&!songOpen)body+='<div class="answer"><small>'+(s.priceGame?'DBA · Udbudspris':'Facit')+'</small>'+(s.priceGame?kroner(s.answer):s.answer)+'</div>'
    if(s.priceGame)body+=pricePanel(s,points)
    if(host&&p==='preview'){
-     body+='<div class="preview-actions"><p>Kun du kan se spørgsmålet. '+(s.bonus?'TV’et venter på dig.':'TV’et viser stadig brættet.')+'</p>'+
+     body+='<div class="preview-actions"><p>'+(s.bonus&&s.track!=null?'Brug lynklip '+(s.track-4)+' på TV’et eller afspil selv. ':'')+'Kun du kan se spørgsmålet. '+(s.bonus?'TV’et venter på dig.':'TV’et viser stadig brættet.')+'</p>'+
       button(s.track!=null?'Acceptér · Start sangen':'Acceptér · Start '+s.durationMs/1000+' sek.','accept')+(s.bonus?button('Afslut lynquiz','bonusfinish','','alt'):button('Vælg et andet felt','cancel','','alt'))+'</div>'
    }
    if(p==='open'&&!s.priceGame){
