@@ -62,8 +62,10 @@ Når værten accepterer, starter tiden, og mobilen forsøger at afspille lyd ude
 
 YouTube er slået fra som standard. Hvis du aktivt vælger at vise video på værtsmobilen, bruges dine gemte links kun for felter uden lydfil. En synlig video kan afsløre titlen på værtsmobilen.
 
-## Privat musikpakke på TV-pc’en
+## Automatisk musik på TV-pc’en
 
-Åbn /display. Klik på **Indlæs musik**, vælg den originale Midnat-26-Musik.zip direkte, og vent på, at alle fem sange er klar. Luk vinduet. Pakken ligger kun i browserens lokale database. Klik på **Aktivér musik** efter genindlæsning for at tillade lyd igen. Vælg **Fjern musik** i samme menu for at slette pakken.
+Åbn /display over HTTPS, tryk på **Lås musik op** og indtast den private musikkode. Det er en anden kode end HOST_KEY. Ved et privat link med koden i #musik fjernes fragmentet fra adresselinjen ved indlæsning. Del kun det almindelige link med gæsterne. Koden gemmes lokalt i TV-browseren. Vælg **Glem musik på denne enhed** i musikmenuen efter festen på en delt computer.
 
-Spillet bruger de første 20 sekunder fra hvert nummer med tilpasset lydstyrke og kort udtoning. Buzz stopper musikken. Ved forkert svar starter klippet forfra. Lad værtsmobilens egne lydfelter stå tomme og YouTube slået fra, når TV’et spiller musikken, så lyden ikke kommer fra begge enheder.
+Hver gang siden åbnes, hentes de fem krypterede lydklip automatisk og dekodes lokalt. Tryk om nødvendigt på **Aktivér musik** eller **Slå buzzerlyd til** for at give browseren lov til at afspille lyd. Vent på **Musik · 5/5**. Den gamle ZIP kan stadig bruges som reserve. Lad lydfiler og YouTube på værtsmobilen være slået fra, når TV’et spiller musikken.
+
+Spillet bruger de første 20 sekunder med tilpasset lydstyrke og kort udtoning. Buzz stopper musikken. Efter et forkert svar starter klippet forfra. Holdene gætter kunstneren. I duetten godkendes ét af de to navne.

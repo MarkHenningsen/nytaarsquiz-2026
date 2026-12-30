@@ -1,5 +1,6 @@
 // Local TV playback. No audio or file names travel over Socket.IO.
 const tvMusic=(()=>{
+ const musicKey='tv:midnat26:unlock:v1'
  const key='tv:midnat26:v1'
  // Integrated loudness of the first 20 seconds in point order.
  const levels=[-12.8,-11.1,-23.9,-10.5,-11.8]
@@ -7,7 +8,7 @@ const tvMusic=(()=>{
  const menu=document.createElement('button')
  const dialog=document.createElement('dialog')
  function label(){
-   menu.textContent=tracks?(ctx?.state==='running'?'Musik · 5/5':'Aktivér musik'):'Indlæs musik'
+   menu.textContent=tracks?(ctx?.state==='running'?'Musik · 5/5':'Aktivér musik'):'Lås musik op'
  }
  function unlock(){
    ctx??=new AudioContext()
@@ -52,18 +53,55 @@ const tvMusic=(()=>{
    }
    return clips
  }
+ async function automatic(code,status){
+   if(!/^[A-Za-z0-9_-]{22}$/.test(code)||!crypto.subtle)throw Error('Ugyldig kode eller manglende HTTPS')
+   const raw=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0))
+   const secret=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+   ctx??=new AudioContext()
+   let done=0
+   const result=await Promise.all(levels.map(async (_,i)=>{
+     const response=await fetch('/tracks/'+(i+1)+'00.bin')
+     if(!response.ok)throw Error('Mangler klip')
+     const data=new Uint8Array(await response.arrayBuffer())
+     const clip=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.slice(12))
+     const buffer=await ctx.decodeAudioData(clip)
+     if(buffer.duration<19.9)throw Error('For kort lydfil')
+     status.textContent='Klargør musik · '+(++done)+' af 5'
+     return buffer
+   }))
+   tracks=result
+   try{localStorage.setItem(musicKey,code)}catch{}
+ }
  function init(){
    menu.className='tvMusic alt'
    document.querySelector('header').insertBefore(menu,document.querySelector('#status'))
    label()
    dialog.className='musicSetup'
-   dialog.innerHTML='<h2>Musik på TV</h2><p>Vælg hele ZIP-filen uden at pakke den ud. Musikken gemmes kun i denne browser.</p><input aria-label="Vælg musikpakke" type="file" accept=".zip"><p role="status"></p><button class="alt" id="removePack">Fjern musik</button><button id="donePack">Luk</button>'
+   dialog.innerHTML='<h2>Musik på TV</h2><p>Indtast musikkoden én gang. De fem klip hentes automatisk på denne enhed.</p><form><input type="password" aria-label="Musikkode" placeholder="Musikkode" autocomplete="off" required><button>Hent og aktivér</button></form><p role="status"></p><details><summary>Brug lokal ZIP i stedet</summary><input aria-label="Vælg musikpakke" type="file" accept=".zip"></details><button class="alt" id="removePack">Glem musik på denne enhed</button><button id="donePack">Luk</button>'
    document.body.append(dialog)
-   const status=dialog.querySelector('[role=status]'),input=dialog.querySelector('input'),remove=dialog.querySelector('#removePack')
+   const status=dialog.querySelector('[role=status]'),input=dialog.querySelector('[type=file]'),remove=dialog.querySelector('#removePack')
+   const form=dialog.querySelector('form'),codeInput=form.querySelector('input')
+   const message='Kunne ikke hente musikken. Tjek koden og internetforbindelsen.'
+   form.onsubmit=async e=>{
+     e.preventDefault()
+     const code=codeInput.value.trim()
+     codeInput.value=''
+     form.querySelector('button').disabled=input.disabled=remove.disabled=true
+     try{
+       await unlock()
+       await automatic(code,status)
+       label();remove.hidden=false;form.hidden=true
+       status.textContent='Alle fem sange er klar.'
+     }catch{status.textContent=message}
+     finally{form.querySelector('button').disabled=input.disabled=remove.disabled=false}
+   }
    menu.onclick=async()=>{
+     const activateOnly=tracks&&ctx?.state!=='running'
      await unlock()
      await ready
      label()
+     if(activateOnly||menu.hidden)return
+     form.hidden=!!tracks
      remove.hidden=!tracks
      status.textContent=tracks?'Alle fem sange er klar.':''
      dialog.showModal()
@@ -75,6 +113,7 @@ const tvMusic=(()=>{
      input.disabled=remove.disabled=true
      try{
        tracks=await prepare(file,status)
+       localStorage.removeItem(musicKey);form.hidden=true
        label();remove.hidden=false
        status.textContent='Alle fem sange er klar.'
        try{await music.save([[key,file]])}catch{status.textContent='Klar i denne fane. Vælg filen igen efter en genindlæsning.'}
@@ -83,14 +122,20 @@ const tvMusic=(()=>{
    }
    remove.onclick=async()=>{
      try{await music.save([[key,null]])}catch{status.textContent='Kunne ikke slette den gemte pakke.';return}
-     tracks=null;stop();label();remove.hidden=true;status.textContent='Musikken er fjernet.'
+     localStorage.removeItem(musicKey);form.hidden=false;tracks=null;stop();label();remove.hidden=true;status.textContent='Musikken er fjernet.'
    }
-   ready=music.stored('get',key).then(async file=>{
-     if(file){
-       menu.textContent='Klargør musik…'
-       tracks=await prepare(file,status)
+   const supplied=new URLSearchParams(location.hash.slice(1)).get('musik')
+   if(supplied!==null)history.replaceState(null,'',location.pathname+location.search)
+   ready=(async()=>{
+     menu.textContent='Klargør musik…'
+     const code=supplied||localStorage.getItem(musicKey)
+     if(code){
+       try{await automatic(code,status);return}
+       catch{status.textContent=message}
      }
-   }).catch(()=>{}).finally(label)
+     const file=await music.stored('get',key)
+     if(file)tracks=await prepare(file,status)
+   })().catch(()=>{status.textContent=message}).finally(label)
  }
  async function update(s){
    stop()
@@ -100,7 +145,8 @@ const tvMusic=(()=>{
    const panel=document.querySelector('#tvPlayback')
    if(!panel||s.phase!=='open'||s.id>=5)return
    await ready
-   if(!tracks||token!==sequence)return
+   if(token!==sequence)return
+   if(!tracks){panel.textContent='Musikken er ikke låst op på denne enhed.';return}
    const retry=()=>{
      if(token!==sequence||!panel.isConnected)return
      panel.innerHTML='<button class="alt">▶ Start lyd</button>'
@@ -126,5 +172,5 @@ const tvMusic=(()=>{
      node.start(now,offset,duration)
    }catch{retry()}
  }
- return {init,update,stop}
+ return {init,update,stop,enable:()=>unlock().then(label)}
 })()

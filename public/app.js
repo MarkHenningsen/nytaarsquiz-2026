@@ -17,6 +17,7 @@ main.onclick=e=>{
  const {act,value}=b.dataset
  if(act==='music'){music.setup(state);return}
  if(act==='sound'){
+   tvMusic.enable()
    audio=new AudioContext();audio.resume();b.remove();return
  }
  if(act==='settle'&&state.bidCount<state.teams.length&&!confirm('Ikke alle har budt. Luk alligevel?'))return
