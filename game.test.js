@@ -336,6 +336,7 @@ test('Lynquizvisninger for vært, TV og hold',()=>{
    vm.runInContext(fs.readFileSync('public/show.js','utf8')+'\n'+fs.readFileSync('public/app.js','utf8'),context)
    context.data={...common,...state,host:route==='/host',me:route==='/join'?'a':undefined}
    vm.runInContext('draw(data)',context)
+   if(state.bonus)assert.doesNotMatch(indicator.textContent,/Lynquiz|\d+ *\/ *\d+/)
    return main.innerHTML
  }
  assert.match(render('/host',{phase:'lobby'}),/data-act="bonusdirect"/)
@@ -356,6 +357,7 @@ test('Lynquizvisninger for vært, TV og hold',()=>{
  assert.doesNotMatch(open,/Shakira|Hips Don’t Lie|class="grid"/)
  const tvOpen=render('/display',{...q,answer:undefined,phase:'open'})
  assert.match(tvOpen,/tvPlayback/)
+ assert.match(tvOpen,/Lynquiz · 1 \/ 20/)
  assert.doesNotMatch(tvOpen,/Shakira|Hips Don’t Lie/)
  const price=render('/host',{...q,phase:'open',priceGame:true,question:'Hvad kostede den?',answer:130,bidCount:0,bids:{},photoAlt:'Hånd',media:'bonus-lot-1.jpg'})
  assert.match(price,/bonus-lot-1.jpg/)

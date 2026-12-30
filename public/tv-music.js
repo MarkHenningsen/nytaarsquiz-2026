@@ -8,8 +8,21 @@ const tvMusic=(()=>{
  const menu=document.createElement('button')
  const dialog=document.createElement('dialog')
  function label(){
-   menu.textContent=loading?'Klargør musik…':!tracks?'Lås musik op':
-     !enabled||ctx?.state!=='running'?'▶ Aktivér og test lyd':'♫ Lyd klar · 5/5 · Lyn '+bonusTracks.size+'/5'
+   const active=enabled&&ctx?.state==='running'
+   const mode=loading?'loading':!tracks?'locked':!active?'silent':bonusTracks.size<5?'partial':'ready'
+   const hint=loading?'Klargør musik…':!tracks?'Lås musik op':!active?'Aktivér og test lyd':
+     'Lyd klar · Hovedspil 5/5 · Lynquiz '+bonusTracks.size+'/5 · Åbn lydindstillinger'
+   const marks={
+     loading:'M16 12h.1m3 0h.1m3 0h.1',
+     locked:'M15 11h7v7h-7z M16.5 11V9a2 2 0 0 1 4 0v2',
+     silent:'M16 9l6 6m0-6-6 6',
+     partial:'M19 7v6m0 4v.1',
+     ready:'M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14'
+   }
+   menu.title=hint
+   menu.setAttribute('aria-label',hint)
+   menu.dataset.sound=mode
+   menu.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h4l6-5v16l-6-5H2z '+marks[mode]+'"/></svg>'
  }
  function beep(test=false){
    if(ctx?.state!=='running')return
@@ -205,7 +218,7 @@ const tvMusic=(()=>{
      if(new URLSearchParams(location.hash.slice(1)).has('musik'))location.reload()
    })
    ready=(async()=>{
-     menu.textContent='Klargør musik…'
+     label()
      let code=supplied
      if(!code)try{code=localStorage.getItem(musicKey)}catch{}
      if(code){

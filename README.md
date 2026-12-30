@@ -64,9 +64,9 @@ YouTube er slået fra som standard. Hvis du aktivt vælger at vise video på væ
 
 ## Automatisk musik på TV-pc’en
 
-Åbn /display over HTTPS, tryk på **Lås musik op** og indtast den private musikkode. Det er en anden kode end HOST_KEY. Ved et privat link med koden i #musik fjernes fragmentet fra adresselinjen ved indlæsning. Del kun det almindelige link med gæsterne. Koden gemmes lokalt i TV-browseren. Vælg **Glem musik på denne enhed** i musikmenuen efter festen på en delt computer.
+Åbn /display over HTTPS, tryk på højttaleren med hængelås og indtast den private musikkode. Det er en anden kode end HOST_KEY. Ved et privat link med koden i #musik fjernes fragmentet fra adresselinjen ved indlæsning. Del kun det almindelige link med gæsterne. Koden gemmes lokalt i TV-browseren. Vælg **Glem musik på denne enhed** i musikmenuen efter festen på en delt computer.
 
-Hver gang siden åbnes, hentes de ti krypterede lydklip automatisk og dekodes lokalt. Tryk på **Aktivér og test lyd**. Kontrollér, at testtonen kan høres og at der står **Lyd klar · 5/5 · Lyn 5/5**. Den gamle ZIP kan stadig bruges som reserve. Lad lydfiler og YouTube på værtsmobilen være slået fra, når TV’et spiller musikken.
+Hver gang siden åbnes, hentes de ti krypterede lydklip automatisk og dekodes lokalt. Tryk på højttalerikonet for at aktivere lyden. Kontrollér, at testtonen kan høres. Hold musen over ikonet for at se antallet af klargjorte klip. Den gamle ZIP kan stadig bruges som reserve. Lad lydfiler og YouTube på værtsmobilen være slået fra, når TV’et spiller musikken.
 
 Musikfelternes ur følger hele den indsendte sang. Buzz sætter sangen på pause. Efter et forkert svar fortsætter sangen fra samme sted. Holdene gætter kunstneren. I duetten godkendes ét af de to navne.
 

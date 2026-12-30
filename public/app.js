@@ -92,7 +92,7 @@ function draw(s){
  document.querySelector('#clip')?.pause()
  document.body.dataset.phase=s.phase
  document.body.classList.toggle('bonus',!!s.bonus)
- indicator.textContent=(host?'Quizmaster':tv?'Nytårsquiz 2026':player?'Hold':'Nytårsquiz')+(s.bonus?'   ·   Lynquiz '+s.bonus.completed+' / '+s.bonus.total:s.phase==='lobby'?'':'   ·   '+s.used.length+' / 25')
+ indicator.textContent=(host?'Quizmaster':tv?'Nytårsquiz 2026':player?'Hold':'Nytårsquiz')+(s.bonus||s.phase==='lobby'?'':'   ·   '+s.used.length+' / 25')
  if(!host&&!tv&&!player){
    main.innerHTML='<small>Nytårsquizzen 2026</small><h1>Året der gik</h1><a class="btn" href="/join">Spil med →</a><a class="btn alt" href="/display">Vis på TV</a><a class="btn alt" href="/host">Quizmaster</a>';return
  }
