@@ -84,6 +84,10 @@ Når de 25 felter er afsluttet og hovedspillets vinder er kåret, kan værten v�
 
 Værten forhåndsviser og åbner hvert spørgsmål. Buzzerrunder uden musik har 15 sekunder. Rigtigt svar giver 100 point og forkert svar koster 100. Pristjek giver 100 til nærmeste bud og alle ved lighed. Pristjek kan lukkes manuelt efter de vejledende 15 sekunder. Værten kan afslutte lynquizzen før sidste spørgsmål og kåre en selvstændig vinder. Pause, genforbindelse og fortryd virker også i lynquizzen.
 
-Åbn [prøvevisningen](/prove.html) på quizserveren for at se de to finaler med fiktive hold uden forbindelse til spillet.
+Vælg **Spil senere** efter hovedfinalen for at beholde podiet og alle hold. Åbn /host igen i samme spil og tryk **Gå direkte til lynquiz**. Undgå nulstilling. Som ved resten af spillet kræver lagring på tværs af deploys et permanent datalager.
+
+I lobbyen kan værten også vælge **Gå direkte til lynquiz**, når 2–6 hold er tilmeldt. Så er der kun ét podium.
+
+Åbn /prove.html for en lokal generalprøve med både TV og værtsmobil. De tre fiktive hold buzzer og byder automatisk på tre prøvespørgsmål. For at høre musik kan du aktivere lyd på prøve-TV’et før start. Ingen spilhandlinger sendes til det aktive spil.
 
 Lynquizzen henter automatisk fem egne klip med samme musikkode. Tiden følger hele klippet. Den lokale ZIP indeholder kun hovedspillet.

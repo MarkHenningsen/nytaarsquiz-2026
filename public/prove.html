@@ -1,25 +1,105 @@
 <!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prøvevisning · Heimdalsdysten</title>
+<title>Heimdalsdysten · Generalprøve</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#061516;color:#fff4db;font:16px system-ui;height:100dvh;display:flex;flex-direction:column}
-nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px}
-strong{font-weight:500;margin-right:12px}button{font:inherit;padding:9px 14px;border:1px solid #806c46;color:inherit;background:transparent;border-radius:6px;cursor:pointer}
-button[aria-pressed=true],button:hover{background:#e8c786;color:#092427}
-section{position:relative;overflow:hidden;flex:1}iframe{position:absolute;top:50%;left:50%;transform-origin:top left;border:0}
-@media(max-width:700px){strong{width:100%;text-align:center}button{font-size:14px;padding:7px}}
+@font-face{font-family:DM;src:url(/fonts/dm-sans-latin-500-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#051516;color:#fff4db;font:16px/1.45 DM,system-ui;height:100dvh;display:flex;flex-direction:column}
+nav{display:flex;align-items:center;gap:12px;padding:14px 3vw;border-bottom:1px solid #e8c78644}
+strong,small{color:#e8c786;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+strong{margin-right:auto}
+button{font:inherit;font-size:14px;padding:8px 14px;border:1px solid #806c46;color:inherit;background:transparent;border-radius:6px;cursor:pointer}
+button:hover,button:focus-visible{background:#e8c786;color:#092427}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr clamp(330px,28vw,430px);gap:2vw;padding:2vh 3vw 3vh}
+section,aside{display:flex;flex-direction:column;min-height:0;gap:10px;justify-content:center}
+aside{justify-content:flex-start}
+figure{margin:0;position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 220px);overflow:hidden;background:#020b0b}
+iframe,figure{border-radius:12px;border:1px solid #e8c78644}
+#tv{position:absolute;top:50%;left:50%;transform-origin:top left;border:0}
+#phone{width:100%;flex:1;min-height:0}
+p{margin:0;color:#b1cec5;font-size:15px;min-height:3em}
+@media(max-width:850px) and (orientation:portrait){
+ main{display:flex;flex-direction:column;gap:8px;padding:10px}
+ section,aside{gap:5px}aside{flex:1}nav{gap:6px;padding:8px}button{padding:7px;font-size:12px}
+ p{font-size:13px;min-height:0}small,strong{font-size:10px}figure{max-height:32dvh}
+}
 </style>
-<nav><strong>Prøve · Fiktive hold</strong><button>Hovedfinale</button><button>Start lynquiz</button><button>DBA-bud</button><button>Vis pris</button><button>Lynfinale</button></nav>
-<section><iframe title="TV-visning" width="1600" height="900" src="/prove-tv.html"></iframe></section>
+<nav><strong>Generalprøve</strong><button onclick="restart()">Første finale</button><button onclick="restart(true)">Prøv lobby</button><button onclick="finish()">Se lynfinalen</button></nav>
+<main><section><small>TV · Tre fiktive hold</small>
+<figure><iframe id="tv" title="TV-visning" width="1600" height="900" src="/prove-tv.html"></iframe></figure>
+<p id="guide" aria-live="polite">Klargør prøvevisning…</p></section>
+<aside><small>Værtsmobil · Tryk herunder</small><iframe id="phone" title="Værtsmobil" src="/prove-tv.html?host"></iframe></aside></main>
 <script>
-const frame=document.querySelector('iframe'),buttons=[...document.querySelectorAll('button')]
+const screenTV=document.querySelector('#tv'),phone=document.querySelector('#phone'),guide=document.querySelector('#guide')
 new ResizeObserver(([e])=>{
  const {width,height}=e.contentRect
- frame.style.transform='scale('+Math.min(width/1600,height/900)+') translate(-50%,-50%)'
-}).observe(frame.parentElement)
-function select(i){
- buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
- frame.contentWindow.scene?.(i)
+ screenTV.style.transform='scale('+Math.min(width/1600,height/900)+') translate(-50%,-50%)'
+}).observe(screenTV.parentElement)
+const avatars=['🦊','🐼','🦁']
+const questions=[
+ {category:'Musik',question:'Hvor gammel blev sangen i 2026? 10, 15, 20 eller 25 år?',track:5,startMs:0,durationMs:48000,answer:'20 år · Shakira feat. Wyclef Jean – Hips Don’t Lie (2006)'},
+ {category:'Pristjek',question:'En porcelænsfigur af et par i festtøj. Hvad ville sælgeren på DBA have for figuren?',priceGame:true,media:'bonus-lot-1.jpg',photoAlt:'Porcelænsfigur',answer:50},
+ {category:'Film & tv',question:'Skuespilleren på billedet døde i 2026. Hvilken ungdomsserie blev han kendt for?',media:'bonus-portrait-1.jpg',photoAlt:'Portræt af skuespiller',credit:'Foto: gdcgraphics · CC BY-SA 2.0 (skaleret)',answer:'Dawson’s Creek · James Van Der Beek'}
+]
+let rev=0,phase,index,scores,later,standalone,out,turn,buzz,since,timer
+function restart(lobby=false){
+ standalone=lobby;later=false;index=-1;phase=lobby?'lobby':'end'
+ scores=lobby?[0,0,0]:[2600,1900,1400];turn=buzz=null;out=[]
+ render()
 }
-buttons.forEach((b,i)=>b.onclick=()=>select(i))
-frame.onload=()=>select(0)
+function finish(){
+ index=3;phase='end';scores=[0,200,100];out=[];turn=buzz=null;later=false;standalone=false;render()
+}
+function preview(){
+ index++;turn=buzz=null;out=[];later=false
+ if(index===0)scores=[0,0,0]
+ phase=index===questions.length?'end':'preview'
+}
+function demoAct(action){
+ if(action==='bonuslater')later=true
+ else if(['bonusstart','bonusdirect','next'].includes(action))preview()
+ else if(action==='accept'){phase='open';since=Date.now()}
+ else if(action==='skip'){phase='reveal';turn=null}
+ else if(action==='yes'||action==='no'){
+   scores[buzz]+=action==='yes'?100:-100
+   if(action==='yes'){turn=buzz;phase='reveal'}
+   else{out.push(buzz);phase=out.length===3?'reveal':'open';if(index!==0)since=Date.now()}
+   buzz=null
+ }else if(action==='settle'){scores[1]+=100;scores[2]+=100;phase='reveal'}
+ else if(action==='bonusfinish'){phase='end';index=Math.min(3,index+(turn!=null?1:0))}
+
+ else return
+ render()
+}
+function render(){
+ clearTimeout(timer)
+ if(!screenTV.contentWindow.present||!phone.contentWindow.present)return
+ const teams=['Raketterne','Boblerne','Kransekagen'].map((name,j)=>({id:String(j),name,avatar:avatars[j],score:scores[j]}))
+ const s={rev:String(++rev),avatars,teams,used:standalone?[]:Array.from({length:25},(_,j)=>j),out,songs:[],phase,room:'000000',bonusTotal:3,turn,buzz,later}
+ if(index>=0)s.bonus={completed:index+(phase==='reveal'?1:0),total:3,mainWinners:standalone?[]:['Raketterne']}
+ if(index<0&&phase==='end')s.stats={0:{correct:9},1:{fastest:874},2:{gap:0}}
+ if(index>=0&&phase!=='end'){
+   Object.assign(s,{id:25+index,points:100,durationMs:15000,since},questions[index])
+   if(s.priceGame){s.bids=[125,45,55];s.bidCount=3;s.winners=['1','2']}
+ }
+ const audience={...s}
+ if(phase==='preview'){
+   audience.phase='bonus-ready'
+   for(const k of ['id','question','media','track','priceGame'])delete audience[k]
+ }
+ if(phase!=='reveal'){delete audience.answer;delete audience.bids}
+ screenTV.contentWindow.present(audience)
+ phone.contentWindow.present({...s,host:true})
+ guide.textContent=({
+  lobby:'Prøv genvejen på værtsmobilen. I et rigtigt spil skal mindst to hold være tilmeldt.',
+  end:index>=0?'Her er lynfinalen. Tryk på Første finale for at prøve igen.':later?'Holdene er klar til senere. Vælg Gå direkte til lynquiz, når du vil fortsætte.':'Prøv Start lynquiz eller Spil senere på værtsmobilen. Prøven har tre spørgsmål og påvirker ikke jeres spil.',
+  preview:'Læs facit på værtsmobilen og tryk Acceptér. TV’et venter imens.',
+  open:s.priceGame?'De tre hold har budt. Luk buddene og se, hvem der kommer tættest på.':'Et prøvehold buzzer automatisk efter fire sekunder. Du kan også teste uden lyd.',
+  judge:'Vælg Rigtigt eller Forkert på værtsmobilen. Ved forkert svar får et nyt hold chancen.',
+  reveal:index===2?'Tryk på Kår lynquizvinderen for at se resultatet.':'Prøv Næste spørgsmål eller slut lynquizzen her.'
+ })[phase]
+ if(phase==='open'&&!s.priceGame)timer=setTimeout(()=>{
+   buzz=teams[(index+out.length+1)%3].id;phase='judge';render()
+ },4000)
+}
+window.addEventListener('load',()=>restart())
 </script></html>

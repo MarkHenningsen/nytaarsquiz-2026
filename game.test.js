@@ -45,7 +45,13 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
    await update
  }
  const [a,b]=players
+ await deny(a,'bonusdirect')
+ await act(h,'bonusdirect')
+ assert.equal(h.g.phase,'preview');assert.deepEqual(tv.g.bonus.mainWinners,[])
+ assert.equal(tv.g.phase,'bonus-ready');assert.equal(tv.g.question,undefined)
+ await act(h,'undo');assert.equal(tv.g.phase,'lobby')
  await act(h,'turn',a.g.me)
+ await deny(h,'bonusdirect')
  async function deny(s,action,value){
    const rev=s.g.rev
    const response=once(s,'state')
@@ -155,6 +161,12 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  }
  assert.equal(tv.g.phase,'end');assert.equal(tv.g.teams[1].score,7300)
  const originalScores=tv.g.teams.map(t=>t.score)
+ await deny(a,'bonuslater')
+ await act(h,'bonuslater')
+ assert.equal(tv.g.later,true)
+ const later=await connect({key:'test-key-123'})
+ assert.equal(later.g.later,true)
+ assert.deepEqual(later.g.teams.map(t=>t.score),originalScores)
  await deny(a,'bonusstart')
  await act(h,'bonusstart')
  assert.equal(h.g.phase,'preview');assert.equal(tv.g.phase,'bonus-ready')
@@ -326,6 +338,10 @@ test('Lynquizvisninger for vært, TV og hold',()=>{
    vm.runInContext('draw(data)',context)
    return main.innerHTML
  }
+ assert.match(render('/host',{phase:'lobby'}),/data-act="bonusdirect"/)
+ assert.doesNotMatch(render('/display',{phase:'lobby'}),/bonusdirect/)
+ assert.match(render('/host',{phase:'end'}),/data-act="bonuslater"/)
+ assert.match(render('/host',{phase:'end',later:true}),/Gå direkte til lynquiz/)
  assert.match(render('/host',{phase:'end'}),/data-act="bonusstart"/)
  assert.doesNotMatch(render('/display',{phase:'end'}),/data-act="bonusstart"/)
  const bonus={completed:0,total:bonusBank.length,mainWinners:['Hold B']}
@@ -350,4 +366,30 @@ test('Lynquizvisninger for vært, TV og hold',()=>{
  const end=render('/display',{phase:'end',bonus:{...bonus,completed:bonusBank.length}})
  assert.match(end,/Lynquizzens/)
  assert.match(end,/Hovedspillets vinder · Hold B/)
+})
+
+test('Generalprøven går fra hovedfinale til lynfinale uden liveforbindelse',()=>{
+ const vm=require('node:vm'),fs=require('node:fs')
+ const html=fs.readFileSync('public/prove.html','utf8')
+ const frame=fs.readFileSync('public/prove-tv.html','utf8')
+ assert.doesNotMatch(frame,/socket\.io\.js/)
+ let tv,host,buzz
+ const sandbox=vm.createContext({
+   document:{querySelector:q=>({contentWindow:{present:s=>{if(q==='#tv')tv=s;else host=s}}})},
+   ResizeObserver:class{observe(){}},window:{addEventListener(){}},
+   setTimeout:fn=>{buzz=fn},clearTimeout(){}
+ })
+ vm.runInContext(html.split('<script>')[1].split('</script>')[0],sandbox)
+ const act=sandbox.demoAct
+ sandbox.restart()
+ assert.equal(tv.phase,'end');assert.equal(tv.bonus,undefined)
+ act('bonuslater');assert.equal(tv.later,true)
+ act('bonusstart');assert.equal(tv.question,undefined);assert.equal(host.phase,'preview')
+ act('accept');assert.equal(tv.track,5);assert.equal(tv.answer,undefined)
+ buzz();act('no');buzz();act('yes');act('next')
+ act('accept');assert.equal(tv.bids,undefined);assert.equal(host.answer,50)
+ act('settle');assert.equal(tv.winners.length,2)
+ act('next');act('accept');buzz();act('yes');act('next')
+ assert.equal(tv.phase,'end');assert.equal(tv.bonus.completed,3)
+ sandbox.restart(true);act('bonusdirect');assert.equal(tv.bonus.mainWinners.length,0)
 })

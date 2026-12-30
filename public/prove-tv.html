@@ -1,22 +1,19 @@
-<!doctype html><html lang="da"><meta charset="utf-8"><title>Heimdalsdysten · TV-prøve</title>
-<link rel="stylesheet" href="/style.css?v=26h">
+<!doctype html><html lang="da"><meta charset="utf-8"><title>Heimdalsdysten · Prøve</title>
+<link rel="stylesheet" href="/style.css?v=26m">
+<style>.mobile .tools,.mobile #connections,.mobile main>details,.mobile [data-act=music]{display:none}.mobile main{padding-top:0}.mobile header{height:60px}.mobile .bonus-launch{margin-top:0}</style>
 <body><header><a>Heimdalsdysten</a><span id="status"></span></header><main></main>
 <script>
-// Local snapshots only. No Socket.IO client, credentials or live room.
-let display,revision=0
-function io(){return {connected:false,connect(){},on(event,fn){if(event==='state')display=fn}}}
-const tvMusic={init(){},update(){},stop(){},cue(){}},music={stop(){}}
-function scene(i){
- const avatars=['🦊','🐼','🦁']
- const scores=[[2600,1900,1400],[0,0,0],[100,200,100],[200,300,100],[700,900,500]][i]
- const teams=['Raketterne','Boblerne','Kransekagen'].map((name,j)=>({id:String(j),name,avatar:avatars[j],score:scores[j]}))
- const s={rev:String(++revision),avatars,teams,used:Array.from({length:25},(_,j)=>j),out:[],songs:[],phase:['end','bonus-ready','open','reveal','end'][i],
- stats:{0:{correct:i?6:9},1:{fastest:874},2:{gap:0}}}
- if(i)s.bonus={completed:[0,0,4,5,20][i],total:20,mainWinners:['Raketterne']}
- if(i===2||i===3)Object.assign(s,{id:29,points:100,category:'Pristjek',priceGame:true,media:'bonus-lot-5.jpg',photoAlt:'Lykkeamulet',question:'En ægte skorpion støbt ind i en kinesisk lykkeamulet. Hvad skulle den koste på DBA?',since:Date.now(),durationMs:15000,bidCount:3})
- if(i===3)Object.assign(s,{bids:[60,70,200],answer:65,winners:['0','1'],turn:'0'})
- display(s)
+// Local bridge only. Neither frame loads Socket.IO or joins a live room.
+let display
+function io(){return {connected:true,on(event,fn){if(event==='state')display=fn},
+ emit(event,msg){if(event==='act'&&parent!==window)parent.demoAct(msg.action)},
+ timeout(){return {emit(event,ack){ack()}}}}}
+function present(snapshot){
+ display(structuredClone(snapshot))
+ window.scrollTo(0,0)
 }
 </script>
-<script src="/art.js"></script><script src="/photo.js"></script><script src="/motion.js"></script><script src="/show.js"></script><script src="/app.js?v=26h"></script>
-<script>scene(0)</script></body></html>
+<script src="/art.js"></script><script src="/photo.js"></script><script src="/motion.js"></script>
+<script src="/music.js?v=26m"></script><script src="/tv-music.js?v=26m"></script>
+<script src="/show.js?v=26m"></script><script src="/app.js?v=26m"></script>
+<script>if(parent===window)location.replace('/prove.html')</script></body></html>

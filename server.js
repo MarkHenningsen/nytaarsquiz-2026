@@ -79,10 +79,11 @@ function serve(key,dir,now=Date.now){
  function view(s){
    const {teams,bids={},undo,stats,bonus,...state}=g
    if(undo&&s.data.host)state.undoLabel=undo.label
+   if(g.phase==='lobby')state.bonusTotal=bonusBank.length
    if(g.phase==='end'){state.stats=(bonus?bonus.stats:stats)||{};state.bonusTotal=bonusBank.length}
    if(bonus){
      const top=Math.max(...teams.map(t=>t.score))
-     state.bonus={completed:bonus.completed,total:bonusBank.length,mainWinners:teams.filter(t=>t.score===top).map(t=>t.name)}
+     state.bonus={completed:bonus.completed,total:bonusBank.length,mainWinners:bonus.standalone?[]:teams.filter(t=>t.score===top).map(t=>t.name)}
    }
    if(g.pauseAt!=null){
      state.phase='paused';state.id=null
@@ -213,11 +214,17 @@ function serve(key,dir,now=Date.now){
        io.emit('play',g.rev)
        return
      }
-     const labels={turn:'valg af hold',pick:'valg af felt',cancel:'annullering',accept:'åbning af spørgsmål',yes:'rigtigt svar',no:'forkert svar',skip:'lukning af spørgsmål',next:'næste trin',bonusstart:'start af lynquiz',bonusfinish:'afslutning af lynquiz'}
+     const labels={turn:'valg af hold',pick:'valg af felt',cancel:'annullering',accept:'åbning af spørgsmål',yes:'rigtigt svar',no:'forkert svar',skip:'lukning af spørgsmål',next:'næste trin',bonuslater:'udskydelse af lynquiz',bonusdirect:'direkte lynquiz',bonusstart:'start af lynquiz',bonusfinish:'afslutning af lynquiz'}
      const previous=h&&Object.hasOwn(labels,a)?snapshot(labels[a],at):null
      if(h&&a==='reset'){g.teams.forEach(discard);g=fresh()}
-     else if(h&&p==='end'&&a==='bonusstart'&&!g.bonus&&g.used.length===bonusStart){
-       g.bonus={completed:0,scores:Object.fromEntries(g.teams.map(t=>[t.id,0])),stats:{}}
+     else if(h&&p==='end'&&!g.bonus&&a==='bonuslater'&&!g.later){
+       g.later=true
+     }else if(h&&!g.bonus&&(
+       (p==='end'&&a==='bonusstart'&&g.used.length===bonusStart)||
+       (p==='lobby'&&a==='bonusdirect'&&g.teams.length>=2)
+     )){
+       delete g.later
+       g.bonus={standalone:p==='lobby',completed:0,scores:Object.fromEntries(g.teams.map(t=>[t.id,0])),stats:{}}
        prepareBonus()
      }else if(h&&a==='bonusfinish'&&g.bonus&&['preview','reveal'].includes(p)){
        g.phase='end';g.id=null;g.buzz=null;delete g.since

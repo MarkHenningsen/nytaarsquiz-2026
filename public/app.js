@@ -1,8 +1,9 @@
 const main=document.querySelector('main'),indicator=document.querySelector('#status')
 const route=location.pathname.replace(/\/$/,'')
-const host=route==='/host', tv=route==='/display'||route==='/prove-tv.html', player=route==='/join'
+const demo=route==='/prove-tv.html'
+const host=route==='/host'||(demo&&location.search==='?host'), tv=route==='/display'||(demo&&!host), player=route==='/join'
 document.body.className=tv?'tv':'mobile'
-const socket=io({auth:{key:host?sessionStorage.hostKey:null,token:player?localStorage.token:null}})
+const socket=io({auth:{key:host&&!demo?sessionStorage.hostKey:null,token:player?localStorage.token:null}})
 let state,clip,openedAt
 if(tv)tvMusic.init()
 if(host)socket.on('presence',show.presence)
@@ -22,6 +23,7 @@ main.onclick=e=>{
  if(act==='music'){music.setup(state);return}
  if(act==='settle'&&state.bidCount<state.teams.length&&!confirm('Ikke alle har budt. Luk alligevel?'))return
  if(act==='remove'&&!confirm('Fjern holdet fra lobbyen?'))return
+ if(!demo&&act==='bonusdirect'&&!confirm('Start lynquiz med de '+state.teams.length+' tilmeldte hold? Tilmeldingen lukker, og I springer spillebrættet over.'))return
  if(act==='bonusfinish'&&!confirm('Afslut lynquizzen og kår vinderen nu?'))return
  if(act==='reset'&&!confirm('Slet alle hold og point og start forfra?'))return
  if(act==='buzz'&&e.detail)return
@@ -109,8 +111,10 @@ function draw(s){
  if(p==='paused'){
    body+='<small>Heimdalsdysten</small><h1>Pause</h1><p>Spillet fortsætter, når værten er klar.</p>'
  }else if(p==='lobby'){
-   if(tv)body+='<div class="lobby"><div><small>31. december 2026</small><h1>Året <em>der gik</em></h1><p>Scan koden med én mobil pr. hold</p><div class="code">'+s.room.slice(0,3)+' '+s.room.slice(3)+'</div><div class="url">'+location.host+'/join</div></div><div class="qr"><img alt="Scan for at deltage" src="/qr?url='+encodeURIComponent(location.origin)+'&room='+s.room+'"></div></div>'
-   if(host)body+='<small>Spilkode '+s.room+'</small><h1>Vælg starthold</h1>'+(teams.length<2?'<p>Vent på mindst to hold</p>':'')+teams.map(t=>'<div class="row">'+button(title(t)+' starter','turn',t.id,'',teams.length<2)+button('Fjern','remove',t.id,'alt')+'</div>').join('')
+   if(tv&&demo)body+='<div class="bonus-intro"><small>Prøvelobby</small><h1>Tre hold <em>klar</em></h1><p>Værten kan starte lynquizzen direkte</p></div>'
+   if(tv&&!demo)body+='<div class="lobby"><div><small>31. december 2026</small><h1>Året <em>der gik</em></h1><p>Scan koden med én mobil pr. hold</p><div class="code">'+s.room.slice(0,3)+' '+s.room.slice(3)+'</div><div class="url">'+location.host+'/join</div></div><div class="qr"><img alt="Scan for at deltage" src="/qr?url='+encodeURIComponent(location.origin)+'&room='+s.room+'"></div></div>'
+   if(host&&!demo)body+='<small>Spilkode '+s.room+'</small><h1>Vælg starthold</h1>'+(teams.length<2?'<p>Vent på mindst to hold</p>':'')+teams.map(t=>'<div class="row">'+button(title(t)+' starter','turn',t.id,'',teams.length<2)+button('Fjern','remove',t.id,'alt')+'</div>').join('')
+   if(host)body+='<div class="bonus-launch"><h2>Kun lynquiz?</h2><p>'+s.bonusTotal+' spørgsmål uden spillebræt · Mindst to hold</p>'+button('Gå direkte til lynquiz','bonusdirect','','alt',teams.length<2)+'</div>'
    if(player)body+='<h1>I er med!</h1>Vent på quizmasteren'
    body+='<p>'+teams.length+' af 6 hold tilmeldt</p>'
  }else if(p==='board'){
@@ -121,7 +125,12 @@ function draw(s){
    body+='<div class="bonus-intro"><small>Lynquiz · '+(s.bonus.completed+1)+' / '+s.bonus.total+'</small><h1>'+(s.bonus.completed?'Klar til <em>næste?</em>':'Ekstra <em>runde!</em>')+'</h1><p>'+(s.bonus.completed?'Venter på næste spørgsmål':'Samme hold · Nye spørgsmål · Nye point')+'</p></div>'
  }else if(p==='end'){
    body=show.finale(s,order,title)
-   if(host&&!s.bonus)body+='<div class="bonus-launch"><h2>Mere quiz?</h2><p>'+s.bonusTotal+' blandede spørgsmål. Alle hold starter på 0 i lynquizzen. Hovedspillets vinder står fast.</p>'+button('⚡ Start lynquiz','bonusstart')+'</div>'
+   if(host&&!s.bonus){
+     const intro=s.later?'Klar til lynquiz?':'Mere quiz?'
+     const note=s.later?'Holdene er gemt i dette spil. Du kan lukke siden og åbne den igen senere. Undgå at nulstille spillet.':s.bonusTotal+' blandede spørgsmål. Alle starter på 0. Hovedspillets vinder står fast.'
+     body='<div class="bonus-launch"><h2>'+intro+'</h2><p>'+note+'</p>'+button(s.later?'Gå direkte til lynquiz':'Start lynquiz','bonusstart')+(s.later?'':button('Spil senere','bonuslater','','alt'))+'</div>'+body
+   }
+   if(s.later&&!host)body+='<p class="main-winner">Vi holder pause inden lynquizzen</p>'
  }else{
    const points=s.points??(s.id%5+1)*100
    const category=s.category??s.categories[Math.floor(s.id/5)]
@@ -245,7 +254,7 @@ function offline(){
 socket.on('disconnect',offline)
 socket.on('connect_error',offline)
 async function keepAwake(){
- if(!navigator.wakeLock||wakeLock||requesting||document.hidden||!(tv||player||host))return
+ if(demo||!navigator.wakeLock||wakeLock||requesting||document.hidden||!(tv||player||host))return
  requesting=true
  try{
    wakeLock=await navigator.wakeLock.request('screen')
