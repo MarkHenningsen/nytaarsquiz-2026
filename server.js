@@ -47,8 +47,27 @@ function serve(key,dir,now=Date.now){
    if(!image)return res.sendStatus(404)
    res.set({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}).type('jpg').send(image)
  })
+ function presence(){
+   const sockets=[...io.sockets.sockets.values()]
+   const ids=g.teams.filter(t=>sockets.some(s=>s.data.token===t.token)).map(t=>t.id)
+   for(const s of sockets)if(s.data.host)s.emit('presence',ids)
+ }
+ function snapshot(label,at){
+   const {undo,...current}=g
+   return {label,at,state:structuredClone(current)}
+ }
+ function stat(id){
+   g.stats??={}
+   return g.stats[id]??={correct:0}
+ }
  function view(s){
-   const {teams,bids={},...state}=g
+   const {teams,bids={},undo,stats,...state}=g
+   if(undo&&s.data.host)state.undoLabel=undo.label
+   if(g.phase==='end')state.stats=stats||{}
+   if(g.pauseAt!=null){
+     state.phase='paused';state.id=null
+     delete state.buzz
+   }
    // The current selection stays private until a host accepts it.
    if(state.phase==='preview'&&!s.data.host){
      state.phase='board'
@@ -87,7 +106,8 @@ function serve(key,dir,now=Date.now){
  io.on('connection',s=>{
    s.data.token=s.handshake.auth.token
    s.data.host=s.handshake.auth.key===key
-   view(s)
+   view(s);presence()
+   s.on('disconnect',presence)
    s.on('sync',ack=>{
      view(s)
      if(typeof ack==='function')ack()
@@ -109,7 +129,7 @@ function serve(key,dir,now=Date.now){
      }
      const token=s.data.token=randomUUID()
      g.teams.push({name,avatar:data.avatar,score:0,token,id,photo})
-     cb({token});publish()
+     cb({token});publish();presence()
    })
    s.on('act',msg=>{
      if(!msg||msg.rev!==g.rev)return view(s)
@@ -117,16 +137,44 @@ function serve(key,dir,now=Date.now){
      const me=g.teams.find(t=>t.token===s.data.token)?.id
      const price=cards[g.id]?.[1]
      const at=now()
+     if(h&&a==='pause'&&g.pauseAt==null&&!['lobby','end'].includes(p)){
+       g.pauseAt=at;return publish()
+     }
+     if(h&&a==='resume'&&g.pauseAt!=null){
+       if(p==='open')g.since+=at-g.pauseAt
+       delete g.pauseAt;return publish()
+     }
+     if(g.pauseAt!=null&&a!=='adjust'&&a!=='undo'&&a!=='reset')return view(s)
+     if(h&&a==='undo'&&g.undo){
+       const {state:previous,at:stamp}=g.undo
+       if(previous.phase==='open')previous.since+=at-stamp
+       if(previous.pauseAt!=null)previous.pauseAt+=at-stamp
+       g=previous
+       g.effect='undo'
+       publish();presence();return
+     }
+     if(h&&a==='adjust'&&p!=='lobby'&&(p!=='open'||g.pauseAt!=null)
+        &&team(v?.id)&&Number.isSafeInteger(v.amount)&&v.amount!==0&&Math.abs(v.amount)<=9999){
+       g.undo=snapshot('pointrettelse',at)
+       team(v.id).score+=v.amount
+       g.effect='adjust';return publish()
+     }
      if(p==='open'&&Number.isInteger(price)){
        if(a==='bid'&&me&&Number.isSafeInteger(v)&&v>=0&&v<=99999999&&g.bids[me]===undefined){
          g.bids[me]=v
          return publish(false)
        }
        if(h&&a==='settle'){
+         g.undo=snapshot('afgørelse af bud',at)
          const entries=Object.entries(g.bids)
+         for(const [id,bid] of entries){
+           const row=stat(id)
+           row.gap=Math.min(row.gap??Infinity,Math.abs(bid-price))
+         }
          const closest=Math.min(...entries.map(([,amount])=>Math.abs(amount-price)))
          g.winners=entries.filter(([,amount])=>Math.abs(amount-price)===closest).map(([id])=>id)
          for(const id of g.winners)team(id).score+=100*(1+g.id%5)
+         g.effect=g.winners.length?'right':'skip'
          reveal(g.winners.length===1?g.winners[0]:null)
          return publish()
        }
@@ -136,6 +184,8 @@ function serve(key,dir,now=Date.now){
        io.emit('play',g.rev)
        return
      }
+     const labels={turn:'valg af hold',pick:'valg af felt',cancel:'annullering',accept:'åbning af spørgsmål',yes:'rigtigt svar',no:'forkert svar',skip:'lukning af spørgsmål',next:'næste trin'}
+     const previous=h&&Object.hasOwn(labels,a)?snapshot(labels[a],at):null
      if(h&&a==='reset'){g.teams.forEach(discard);g=fresh()}
      else if(h&&p==='lobby'&&a==='remove'&&team(v)){discard(team(v));g.teams=g.teams.filter(t=>t.id!==v)}
      else if(h&&a==='turn'&&team(v)&&g.teams.length>=2&&(p==='lobby'||p==='board'||(p==='reveal'&&!g.turn&&g.used.length<25))){
@@ -148,20 +198,26 @@ function serve(key,dir,now=Date.now){
        g.out=[];g.bids={};g.phase='open';g.since=at;delete g.musicOffset
      }else if(p==='open'&&a==='buzz'&&me&&!g.out.includes(me)){
        if(at-g.since>=duration(g.id))return view(s)
+       const row=stat(me)
+       row.fastest=Math.min(row.fastest??Infinity,Math.max(0,at-g.since-(g.musicOffset||0)))
        if(musicLengths[g.id])g.musicOffset=Math.max(0,at-g.since)
        g.buzz=me;g.phase='judge'
      }else if(h&&p==='judge'&&['yes','no'].includes(a)){
        team(g.buzz).score+=(a==='yes'?100:-100)*(1+g.id%5)
-       if(a==='yes')reveal(g.buzz)
+       if(a==='yes'){stat(g.buzz).correct++;reveal(g.buzz)}
        else{
-         g.out.push(g.buzz);g.buzz=null;g.phase='open';g.since=at-(g.musicOffset||0);delete g.musicOffset
+         g.out.push(g.buzz);g.buzz=null;g.phase='open';g.since=at-(g.musicOffset||0)
          if(g.out.length===g.teams.length)reveal(null)
        }
      }else if(h&&p==='open'&&a==='skip')reveal(null)
      else if(h&&p==='reveal'&&a==='next'&&(g.turn||g.used.length===25)){
        g.phase=g.used.length===25?'end':'board';g.id=null
      }else return view(s)
+     if(previous)g.undo=previous
+     if(a==='remove')delete g.undo
+     g.effect=a==='yes'?'right':a==='no'?'wrong':a
      publish()
+     if(a==='remove'||a==='reset')presence()
    })
  })
  return server

@@ -69,3 +69,11 @@ YouTube er slået fra som standard. Hvis du aktivt vælger at vise video på væ
 Hver gang siden åbnes, hentes de fem krypterede lydklip automatisk og dekodes lokalt. Tryk på **Aktivér og test lyd**. Kontrollér, at testtonen kan høres og at der står **Lyd klar · 5/5**. Den gamle ZIP kan stadig bruges som reserve. Lad lydfiler og YouTube på værtsmobilen være slået fra, når TV’et spiller musikken.
 
 Musikfelternes ur følger hele den indsendte sang. Buzz sætter sangen på pause. Efter et forkert svar fortsætter sangen fra samme sted. Holdene gætter kunstneren. I duetten godkendes ét af de to navne.
+
+## Værtsmobil og finale
+
+- **Pause** stopper tid, musik, buzz og bud. Tryk **Fortsæt** for at genoptage. Online og offline viser, hvilke hold der har forbindelse til serveren.
+- **Fortryd** gendanner spillet før den seneste værtsbeslutning, inklusive point og statistik. Der er ét trin. Nulstilling og fjernelse af hold kan ikke fortrydes.
+- **± Point** lægger point til eller trækker dem fra ét hold uden at ændre statistikken. Sæt åbne spørgsmål på pause først.
+- Aktivér lyd på TV-pc’en før start for at høre signalerne. TV’et tæller de sidste fem sekunder ned med lyd i buzzerrunderne.
+- Finalen viser podiet med delte placeringer. Flest rigtige tæller godkendte buzzersvar. Hurtigste buzz måles fra seneste åbning af buzzeren, også ved forkert svar. Bedste prisgæt er den mindste forskel i kroner. Pauser tæller ikke med.

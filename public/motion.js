@@ -56,6 +56,16 @@ const motion=(()=>{
    move(stage.querySelector('.answer'),[{clipPath:'inset(0 49%)',opacity:0},{clipPath:'inset(0 0%)',opacity:1}],430)
    move(stage.querySelector('.result'),rise,420,120)
    if(phase==='end'){
+     const first=stage.querySelector('.rank1')
+     const delay=1000*parseFloat(first?.style.getPropertyValue('--wait')||0)
+     for(let i=0;i<100;i++){
+       const piece=document.createElement('div')
+       piece.className='confetti'
+       piece.style.cssText='left:'+Math.random()*100+'%;background:'+['#ffda88','#9ef1d4','#fff4d8','#ff927b'][i%4]
+       stage.append(piece)
+       const fall=piece.animate([{transform:'translate(0,-5vh)'},{transform:'translate('+(Math.random()*24-12)+'vw,105vh) rotate(650deg) rotateY(580deg)'}],{duration:2100+Math.random()*2200,delay:delay+Math.random()*900})
+       fall.onfinish=()=>piece.remove()
+     }
      move(stage.querySelector('h1'),[{opacity:0,transform:'scale(.74)'},{opacity:1,transform:'scale(1)'}],1000,180)
      move(stage.querySelector('h2'),rise,850,640)
    }
@@ -67,7 +77,18 @@ const motion=(()=>{
        const dx=left-el.getBoundingClientRect().left
        if(dx)move(el,[{transform:'translateX('+dx+'px)'},{transform:'none'}],620,170)
      }
-     if(id===delta?.[0]){
+     const target=s.teams.find(t=>t.id===id)?.score
+     const start=prev?.teams.find(t=>t.id===id)?.score
+     const number=el.querySelector('b')
+     if(number&&start!=null&&target!==start){
+       const delta=[id,target-start],begin=performance.now()
+       function count(now){
+         if(!number.isConnected)return
+         const t=Math.min(1,Math.max(0,(now-begin)/700))
+         number.textContent=Math.round(start+delta[1]*(1-(1-t)**3))
+         if(t<1)requestAnimationFrame(count)
+       }
+       requestAnimationFrame(count)
        const up=delta[1]>0
        const change=document.createElement('span')
        change.className='points-fly'

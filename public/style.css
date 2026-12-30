@@ -260,3 +260,48 @@ summary{padding:1em;color:var(--muted)}
 .tv header:has(.tvMusic:not([hidden]))~main .sound{position:static;margin:.6em auto 0}
 .tvMusic[hidden],#removePack[hidden]{display:none}
 .tv .musicSetup{font-size:17px}
+
+/* Værtsmobil */
+.tools{display:flex;gap:.45em;position:sticky;top:0;z-index:5;background:var(--paper);padding:.32em 0}
+.tools button{margin:0;flex:1;padding:.72em .12em;font-size:.86em}
+.connection,#connections{font-size:.77em;color:#95d8bc;display:block;margin:.3em auto}
+.away,#connections.away{color:#ffb19a}
+.musicSetup select{display:block;width:100%;margin:.5em 0 1em;color:var(--cream);background:#123735;border:var(--rule);padding:.8em;border-radius:.5em;font:inherit}
+.mobile:has(.tools) main{padding-top:0}
+.mobile .tools + #connections{font-size:.72em}
+.tv[data-phase=paused] .stage h1{color:var(--gold);font:italic 6em Salon}
+.tv[data-phase=judge] .stage{background:radial-gradient(ellipse at 50% 75%,#c398493d,transparent 58%)}
+.tv .callout{isolation:isolate;position:relative;padding:.45em 1.5em;color:var(--gold);border-block:var(--rule)}
+.tv .callout i{font-size:1.55em;box-shadow:0 0 1.6em #ffdd8e44}
+.tv .urgent #timer{font-size:1.8em;font-weight:700}
+.tv #timer[data-closed]{font-size:1.15em;color:#ffb19a}
+.tv .urgent .track div{background:#ff9979;box-shadow:0 0 12px #ff9165}
+.tv article b{font-variant-numeric:tabular-nums}
+.tv article .points-fly{z-index:3}
+.finale{width:100%;text-align:center}
+.podium,.awards{display:flex;justify-content:center;align-items:stretch;gap:.7em}
+.medal{min-width:0;flex:1;max-width:28%;border:1px solid #9cc9ce66;background:linear-gradient(#2c5051,#0b282a);border-radius:.7em;padding:1em .45em;margin-top:1.5em}
+.medal.rank1{order:2;margin-top:0;background:linear-gradient(#634c2e,#2a3026);border-color:#e6c286;color:#ffe5a7}
+.medal.rank2{order:1}
+.medal.rank3{order:3;margin-top:2.5em;background:linear-gradient(#573c30,#242b26);border-color:#e9966e88}
+.medal i{display:grid;margin:0 auto .32em;font-size:1.5em}
+.medal b,.awards b{display:block;color:var(--gold);margin-top:.35em}
+.medal small,.awards small{margin:.5em auto;letter-spacing:.1em}
+.awards{margin:1em auto 0;font-size:.85em}
+.awards>div{flex:1;min-width:0}
+.tv .stage .finale h1{font-size:2.8em;margin:.1em 0 .25em}
+.tv .finale:has(.medal:nth-child(4)) .medal{font-size:.82em}
+.confetti{position:fixed;top:-3vh;width:.5vw;height:1.3vh;pointer-events:none;z-index:8}
+.mobile .podium,.mobile .awards{flex-direction:column}
+.mobile .medal{order:0;max-width:none;margin:0;padding:.6em}
+.mobile .medal i{font-size:1em;display:inline-grid;margin:0 .4em 0 0}
+.mobile .finale h1{font-size:2em}
+.mobile .awards>div{border-top:var(--rule);padding:.5em}
+@keyframes podiumIn{from{opacity:0;transform:translateY(25px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes focusLight{from{opacity:.15;transform:scaleX(.4)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .medal{animation:podiumIn .7s both;animation-delay:var(--wait)}
+ .awards{animation:podiumIn .7s var(--finish) both}
+ body[data-phase=end] footer{animation:podiumIn .6s 4.1s both}
+ .tv .callout:before{content:'';position:absolute;inset:-1.3em -2em;z-index:-1;background:radial-gradient(ellipse,#ffe2a130,transparent 68%);animation:focusLight .55s both}
+}

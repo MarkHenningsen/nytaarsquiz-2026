@@ -139,3 +139,86 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  assert.equal(tv.g.phase,'end');assert.equal(tv.g.teams[1].score,7300)
  await act(h,'reset');assert.equal(tv.g.teams.length,0)
 })
+
+test('Pause, forbindelse, fortryd, statistik og manuelle point',{timeout:12000},async t=>{
+ let clock=10000
+ const server=require('./server')('test-key-123',null,()=>clock)
+ server.listen(0,'127.0.0.1')
+ await once(server,'listening')
+ const clients=[]
+ t.after(()=>{clients.forEach(c=>c.close());server.close()})
+ async function connect(auth={}){
+   const c=io('http://127.0.0.1:'+server.address().port,{auth,transports:['websocket']})
+   clients.push(c)
+   c.on('state',s=>c.g=s)
+   await once(c,'state')
+   return c
+ }
+ const h=await connect({key:'test-key-123'}),tv=await connect()
+ const wait=()=>Promise.all(clients.filter(c=>c.connected).map(c=>once(c,'state')))
+ async function join(name){
+   const c=await connect(),update=wait()
+   const r=await c.emitWithAck('join',{room:h.g.room,name,avatar:h.g.avatars[0]})
+   c.auth.token=r.token
+   await update;return c
+ }
+ const a=await join('A'),b=await join('B')
+ const off=once(h,'presence');b.disconnect()
+ assert.deepEqual((await off)[0],[a.g.me])
+ const on=once(h,'presence');b.connect()
+ assert.equal((await on)[0].length,2)
+ async function act(c,action,value,deny=false){
+   const rev=c.g.rev,done=deny?once(c,'state'):wait()
+   c.emit('act',{action,value,rev})
+   await done
+   if(deny)assert.equal(c.g.rev,rev)
+   assert.equal(tv.g.undo,undefined)
+   assert.equal(tv.g.undoLabel,undefined)
+ }
+ await act(h,'turn',a.g.me);await act(h,'pick',0);await act(h,'accept')
+ clock+=3000
+ await act(h,'pause')
+ assert.equal(a.g.phase,'paused')
+ await act(b,'buzz',null,true)
+ await act(b,'resume',null,true)
+ clock+=60000
+ await act(h,'resume')
+ assert.equal(a.g.serverNow-a.g.since,3000)
+ await act(a,'buzz')
+ await act(h,'no')
+ assert.equal(a.g.teams[0].score,-100)
+ await act(h,'undo')
+ assert.equal(a.g.phase,'judge')
+ assert.equal(a.g.teams[0].score,0)
+ await act(h,'yes')
+ await act(h,'undo')
+ assert.equal(a.g.used.length,0)
+ await act(h,'yes')
+ await act(h,'next')
+ await act(a,'adjust',{id:b.g.me,amount:500},true)
+ await act(h,'adjust',{id:b.g.me,amount:500})
+ assert.equal(tv.g.teams[1].score,500)
+ await act(h,'undo')
+ assert.equal(tv.g.teams[1].score,0)
+ await act(h,'pick',5);await act(h,'accept')
+ await act(a,'bid',175);await act(h,'pause')
+ await act(b,'bid',174,true)
+ await act(h,'resume')
+ assert.equal(a.g.myBid,175)
+ await act(b,'bid',174)
+ await act(h,'settle')
+ await act(h,'undo')
+ assert.equal(h.g.bidCount,2)
+ assert.equal(tv.g.bids,undefined)
+ await act(h,'settle');await act(h,'next')
+ for(let i=0;i<25;i++){
+   if(i===0||i===5)continue
+   await act(h,'pick',i);await act(h,'accept')
+   await act(h,h.g.priceGame?'settle':'skip')
+   if(h.g.used.length<25)await act(h,'turn',a.g.me)
+ }
+ await act(h,'next')
+ assert.deepEqual(tv.g.stats[a.g.me],{correct:1,gap:0,fastest:3000})
+ assert.equal(tv.g.stats[b.g.me].gap,1)
+ assert.equal(tv.g.teams[0].score,200)
+})

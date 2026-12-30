@@ -5,6 +5,7 @@ document.body.className=tv?'tv':'mobile'
 const socket=io({auth:{key:host?sessionStorage.hostKey:null,token:player?localStorage.token:null}})
 let state,clip,openedAt
 if(tv)tvMusic.init()
+if(host)socket.on('presence',show.presence)
 function send(action,value){
  if(action==='buzz'&&remaining()<=0){tick();return}
  if(socket.connected)socket.emit('act',{action,value,rev:state.rev})
@@ -16,6 +17,8 @@ main.onclick=e=>{
  const b=e.target.closest('[data-act]')
  if(!b)return
  const {act,value}=b.dataset
+ if(act==='points'){show.adjust(state);return}
+ if(act==='undo'&&!confirm('Fortryd '+state.undoLabel+'?'))return
  if(act==='music'){music.setup(state);return}
  if(act==='settle'&&state.bidCount<state.teams.length&&!confirm('Ikke alle har budt. Luk alligevel?'))return
  if(act==='remove'&&!confirm('Fjern holdet fra lobbyen?'))return
@@ -80,7 +83,7 @@ function pricePanel(s,points){
  }).join('')+'</div>'
 }
 function draw(s){
- const old=state;state=s
+ const old=state;show.remember(old,s);state=s
  music.stop()
  if(clip)clip.pause()
  document.querySelector('#clip')?.pause()
@@ -90,15 +93,20 @@ function draw(s){
    main.innerHTML='<small>Nytårsquizzen 2026</small><h1>Året der gik</h1><a class="btn" href="/join">Spil med →</a><a class="btn alt" href="/display">Vis på TV</a><a class="btn alt" href="/host">Quizmaster</a>';return
  }
  if(host&&!s.host||player&&!s.me)return form(s)
- if(tv&&s.phase==='judge'&&old?.phase==='open')tvMusic.beep()
+ if(tv&&old&&old.phase!=='paused'&&s.phase!=='paused'&&old.rev!==s.rev){
+   if(s.phase==='judge'&&old.phase==='open')tvMusic.beep()
+   if(['right','wrong'].includes(s.effect))tvMusic.cue(s.effect)
+ }
  const teams=s.teams,p=s.phase,team=id=>teams.find(t=>t.id===id)
  const title=t=>portrait(t)+' '+t.name
  const name=id=>team(id)?title(team(id)):''
  const order=[...teams].sort((a,b)=>b.score-a.score)
- const scores='<footer>'+order.map(t=>'<article data-team="'+t.id+'" class="'+(t.id===(s.buzz||s.turn)?'lit':'')+'">'+portrait(t)+'<span>'+t.name+'</span>'+(p==='lobby'?'':'<b>'+t.score+'</b>')+'</article>').join('')+'</footer>'
+ const scores='<footer>'+order.map(t=>'<article data-team="'+t.id+'" class="'+(t.id===(s.buzz||s.turn)?'lit':'')+'">'+portrait(t)+'<span>'+t.name+(host?'<span class="connection"></span>':'')+'</span>'+(p==='lobby'?'':'<b>'+t.score+'</b>')+'</article>').join('')+'</footer>'
  const choose=()=>'<h3>Hvem vælger næste felt?</h3>'+teams.map(t=>button(title(t),'turn',t.id,'alt')).join('')
  let body=player?'<small class="me">'+name(s.me)+' · '+team(s.me).score+' point</small>':''
- if(p==='lobby'){
+ if(p==='paused'){
+   body+='<small>Midnat 26</small><h1>Pause</h1><p>Spillet fortsætter, når værten er klar.</p>'
+ }else if(p==='lobby'){
    if(tv)body+='<div class="lobby"><div><small>31. december 2026</small><h1>Året <em>der gik</em></h1><p>Scan koden med én mobil pr. hold</p><div class="code">'+s.room.slice(0,3)+' '+s.room.slice(3)+'</div><div class="url">'+location.host+'/join</div></div><div class="qr"><img alt="Scan for at deltage" src="/qr?url='+encodeURIComponent(location.origin)+'&room='+s.room+'"></div></div>'
    if(host)body+='<small>Spilkode '+s.room+'</small><h1>Vælg starthold</h1>'+(teams.length<2?'<p>Vent på mindst to hold</p>':'')+teams.map(t=>'<div class="row">'+button(title(t)+' starter','turn',t.id,'',teams.length<2)+button('Fjern','remove',t.id,'alt')+'</div>').join('')
    if(player)body+='<h1>I er med!</h1>Vent på quizmasteren'
@@ -108,7 +116,7 @@ function draw(s){
    body+='<h2 class="turn">'+turn+'</h2>'+board(s,host)
    if(host)body+='<details><summary>Skift tur</summary>'+choose()+'</details>'
  }else if(p==='end'){
-   body+='<small>Aftenens '+(order[0].score===order[1].score?'vindere':'vinder')+'</small><h1>'+order.filter(t=>t.score===order[0].score).map(title).join(' & ')+'</h1><h2>Godt nytår!</h2>'
+   body=show.finale(s,order,title)
  }else{
    const points=(s.id%5+1)*100
    body+='<small class="category">'+s.categories[Math.floor(s.id/5)]+' · '+points+' point</small>'
@@ -155,7 +163,8 @@ function draw(s){
    }
  }
  if(host&&['lobby','board','preview'].includes(p)&&(p!=='preview'||s.songs[s.id]))body+=button('Musik · Vælg lydfiler','music','','alt')
- main.innerHTML='<div class="stage">'+body+'</div>'+(!player||p==='end'||p==='lobby'?scores:'')+(host?'<details><summary>Spilindstillinger</summary>'+button('Nulstil spil','reset','','no')+'</details>':'')
+ main.innerHTML=(host?show.tools(s):'')+'<div class="stage">'+body+'</div>'+(!player||p==='end'||p==='lobby'?scores:'')+(host?'<details><summary>Spilindstillinger</summary>'+button('Nulstil spil','reset','','no')+'</details>':'')
+ show.after(s)
 }
 main.addEventListener('submit',e=>{
  if(e.target.id!=='bid')return
@@ -167,13 +176,16 @@ function remaining(){
 }
 function tick(){
  const timer=document.querySelector('#timer')
- if(timer){
+ if(timer&&!timer.dataset.closed){
    const seconds=remaining()/1000
    const whole=Math.ceil(seconds)
-   timer.closest('.stage').classList.toggle('urgent',seconds<=5&&seconds>0)
+   if(tv&&!state.priceGame&&whole<=5&&whole>0&&timer.dataset.last!==String(whole))tvMusic.cue('tick')
+   timer.dataset.last=String(whole)
+   timer.closest('.stage').classList.toggle('urgent',!state.priceGame&&seconds<=5&&seconds>0)
    timer.textContent=state.durationMs>20000?Math.floor(whole/60)+':'+String(whole%60).padStart(2,'0'):whole+' s'
    main.querySelector('.track div').style.transform='scaleX('+remaining()/state.durationMs+')'
-   if(!seconds&&!state.priceGame&&!timer.dataset.closed){
+   if(!seconds&&state.priceGame){timer.textContent='Bud stadig åbne';timer.dataset.closed='1'}
+   else if(!seconds){
      timer.dataset.closed='1'
      timer.textContent='Tiden er gået'
      const status=main.querySelector('#buzzStatus')
@@ -181,7 +193,7 @@ function tick(){
      const buzz=main.querySelector('.buzz')
      if(buzz){buzz.disabled=true;buzz.textContent='Låst';main.querySelector('#buzzHelp').textContent=''}
      music.stop()
-     if(tv)tvMusic.stop()
+     if(tv){tvMusic.stop();tvMusic.cue('timeout')}
      document.querySelector('#youtube')?.remove()
      document.querySelector('#clip')?.pause()
    }
@@ -204,7 +216,7 @@ socket.on('state',s=>{
    tick();return
  }
  // Keep the board perfectly still while the host previews or cancels.
- if(!reconnect&&!host&&previous?.phase==='board'&&s.phase==='board'&&previous.turn===s.turn&&previous.room===s.room&&previous.me===s.me){
+ if(!reconnect&&!host&&previous?.phase==='board'&&s.phase==='board'&&previous.teams.every((t,i)=>t.score===s.teams[i]?.score)&&previous.turn===s.turn&&previous.room===s.room&&previous.me===s.me){
    state=s
    return
  }

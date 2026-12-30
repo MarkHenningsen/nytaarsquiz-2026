@@ -25,6 +25,22 @@ const tvMusic=(()=>{
    enabled=true
    label()
  }
+ // Short synthetic sound effects, independent of the selected music.
+ function cue(kind){
+   if(ctx?.state!=='running')return
+   const [from,to,length,volume]={
+     right:[520,1240,.33,.13],wrong:[210,75,.38,.14],
+     tick:[920,740,.065,.06],timeout:[420,110,.75,.16]
+   }[kind]
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime
+   osc.type=kind==='wrong'?'triangle':'sine'
+   osc.frequency.setValueAtTime(from,now)
+   osc.frequency.exponentialRampToValueAtTime(to,now+length*.75)
+   gain.gain.setValueAtTime(0,now)
+   gain.gain.linearRampToValueAtTime(volume,now+.009)
+   gain.gain.exponentialRampToValueAtTime(.0001,now+length)
+   osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(now+length)
+ }
  function stop(){
    sequence++
    if(source){source.stop();source.disconnect();source=null}
@@ -195,5 +211,5 @@ const tvMusic=(()=>{
      node.start(now,offset,duration)
    }catch{retry()}
  }
- return {init,update,stop,beep}
+ return {init,update,stop,beep,cue}
 })()
