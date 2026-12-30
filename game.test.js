@@ -193,6 +193,8 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  await deny(h,'bonusstart')
  await act(h,'undo')
  const bonusBank=require('./bonus.json')
+ assert.equal(bonusBank.length,20)
+ assert.equal(bonusBank.filter(q=>Number.isInteger(q.answer)&&q.media).length,8)
  const media=bonusBank.filter(q=>q.media)
  for(const q of media){
    const img=await fetch(url+'/'+q.media)
@@ -201,7 +203,7 @@ test('Seks hold spiller alle felter',{timeout:15000},async t=>{
  for(let i=2;i<bonusBank.length;i++){
    assert.equal(h.g.id,25+i);assert.equal(tv.g.phase,'bonus-ready')
    assert.equal(tv.g.question,undefined);assert.equal(tv.g.answer,undefined)
-   await act(h,'accept');assert.equal(tv.g.question,bonusBank[i].question)
+   await act(h,'accept');assert.equal(tv.g.question,bonusBank[i].question);assert.equal(tv.g.points,100)
    if(tv.g.priceGame){
      await act(b,'bid',h.g.answer);await act(h,'settle')
    }else{
@@ -335,7 +337,7 @@ test('Lynquizvisninger for vært, TV og hold',()=>{
  const reveal=render('/host',{...q,bonus:{...bonus,completed:1},phase:'reveal',turn:'a'})
  assert.match(reveal,/Næste spørgsmål/)
  assert.doesNotMatch(reveal,/Til brættet/)
- const end=render('/display',{phase:'end',bonus:{...bonus,completed:16}})
+ const end=render('/display',{phase:'end',bonus:{...bonus,completed:bonusBank.length}})
  assert.match(end,/Lynquizzens/)
  assert.match(end,/Hovedspillets vinder · Hold B/)
 })

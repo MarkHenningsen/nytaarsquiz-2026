@@ -1,6 +1,6 @@
 const main=document.querySelector('main'),indicator=document.querySelector('#status')
 const route=location.pathname.replace(/\/$/,'')
-const host=route==='/host', tv=route==='/display', player=route==='/join'
+const host=route==='/host', tv=route==='/display'||route==='/prove-tv.html', player=route==='/join'
 document.body.className=tv?'tv':'mobile'
 const socket=io({auth:{key:host?sessionStorage.hostKey:null,token:player?localStorage.token:null}})
 let state,clip,openedAt

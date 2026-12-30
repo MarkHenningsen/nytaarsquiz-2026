@@ -48,12 +48,16 @@ Foto i Film & tv til 300 point · [Ryan Gosling 2017 by Gage Skidmore](https://c
 
 ## Lynquiz – nye spørgsmål (december 2026)
 
-De fire DBA-priser er udbudspriser aflæst 30. december 2026. Fotos er fra de konkrete annoncer, skaleret og komprimeret til spillet.
+De otte DBA-priser er udbudspriser aflæst 30. december 2026. Fotos er fra de konkrete annoncer, skaleret og komprimeret til spillet.
 
 - [Vintage mannequin-hånd](https://www.dba.dk/recommerce/forsale/item/27974852) – 130 kr.
 - [Girafkostume](https://www.dba.dk/recommerce/forsale/item/23902554) – 5.500 kr.
 - [Neonskilt med Mads](https://www.dba.dk/recommerce/forsale/item/27445690) – 200 kr.
 - [Defekt Wurlitzer-jukeboks](https://www.dba.dk/recommerce/forsale/item/27688036) – 16.000 kr.
+- [Kinesisk lykkeamulet med en skorpion](https://www.dba.dk/recommerce/forsale/item/25053011) – 65 kr.
+- [30 vintage bord- og figurlightere](https://www.dba.dk/recommerce/forsale/item/25998121) – 1.800 kr.
+- [En af Irmas kunstposer](https://www.dba.dk/recommerce/forsale/item/17971406) – 125 kr.
+- [Elgkranie med skævt gevir](https://www.dba.dk/recommerce/forsale/item/27032934) – 575 kr.
 - [Taylor Swift – I Knew It, I Knew You](https://thewaltdisneycompany.com/news/taylor-swift-toy-story-5/)
 - [Spotify Wrapped Danmark 2026](https://gaffa.dk/nyheder-fra-gaffa/2026/december/her-er-arets-mest-streamede-musikere/) og [årets sang Guldimund og Saveus](https://www.recordere.dk/2026/12/gilli-er-danmarks-mest-streamede-artist-for-ottende-aar-i-traek-guldimund-og-saveus-har-aarets-stoerste-sang/)
 - [Grammy 2026 – Bad Bunny og Olivia Dean](https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/)
