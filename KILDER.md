@@ -52,7 +52,7 @@ De otte DBA-priser er udbudspriser aflæst 30. december 2026. Fotos er fra de ko
 
 - [Vintage mannequin-hånd](https://www.dba.dk/recommerce/forsale/item/27974852) – 130 kr.
 - Märklin H0 ST800 i grøn udgave fra ca. 1952–1954 – 12.595 kr. (foto og annoncepris fra værten).
-- [Neonskilt med Mads](https://www.dba.dk/recommerce/forsale/item/27445690) – 200 kr.
+- Retroglansbilleder på 24 cm – 60 kr. samlet (foto og annoncepris fra værten).
 - [Defekt Wurlitzer-jukeboks](https://www.dba.dk/recommerce/forsale/item/27688036) – 16.000 kr.
 - [Kinesisk lykkeamulet med en skorpion](https://www.dba.dk/recommerce/forsale/item/25053011) – 65 kr.
 - [30 vintage bord- og figurlightere](https://www.dba.dk/recommerce/forsale/item/25998121) – 1.800 kr.
