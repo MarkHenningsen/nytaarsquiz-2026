@@ -53,8 +53,8 @@ strong svg{color:var(--gold)}
 .grid button:enabled:hover{color:#092a28;background:var(--gold)}
 .turn{font:400 1.95em/1.15 Salon;letter-spacing:-.035em;margin:0}
 .turn i{font-size:.59em;vertical-align:-.15em}
-footer{display:flex;justify-content:center;border-top:var(--rule);position:relative}
-footer:before{content:'✦';position:absolute;top:0;left:50%;transform:translate(-50%,-50%);background:#082121;padding:0 .7em;color:var(--gold)}
+footer{display:flex;justify-content:center;border-top:var(--rule);border-image:linear-gradient(90deg,var(--brass) 0 calc(50% - 1.15em),transparent calc(50% - 1.15em) calc(50% + 1.15em),var(--brass) calc(50% + 1.15em) 100%) 1;position:relative}
+footer:before{content:'✦';position:absolute;top:0;left:50%;transform:translate(-50%,-50%);color:var(--gold)}
 article{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:.45em;position:relative;font-size:.92em;line-height:1.1}
 article+article{border-left:var(--rule)}
 article b{color:var(--gold);font-size:1.38em;font-weight:500}
